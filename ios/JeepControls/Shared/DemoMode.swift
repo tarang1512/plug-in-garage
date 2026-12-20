@@ -95,7 +95,7 @@ enum DemoMode {
  "location": {
   "lat": 37.7749,
   "lon": -122.4194,
-  "address": "New Brunswick, NJ (demo)",
+  "address": "Sample City (demo)",
   "stale": false
  },
  "insights": {
