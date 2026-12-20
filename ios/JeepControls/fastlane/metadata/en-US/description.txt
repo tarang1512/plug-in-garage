@@ -1,0 +1,26 @@
+Plug-in Garage shows your plug-in hybrid's own data, clearly, and lets you act on it.
+
+WHAT YOU GET
+• Charge level, fuel level and real remaining range
+• Tyre pressures with plain-language status
+• Odometer, trips and eco driving scores straight from the vehicle
+• Last known location on a map
+• Lock, unlock and remote start — with a confirmation and Face ID before anything is sent
+
+BUILT AROUND YOUR OWN ACCOUNT
+Sign in with the account you already use for your vehicle's connected services. The app talks directly to your vehicle's cloud service with your credentials. Your password is never stored, and there is no account to create with us.
+
+HONEST BY DESIGN
+Controls your vehicle does not support are shown as unavailable rather than failing silently. Every command tells you what the vehicle actually reported — confirmed, failed, or not yet acknowledged.
+
+TRY IT FIRST
+Tap "Preview with sample data" to explore every screen with clearly-labelled example data, no account needed.
+
+REQUIREMENTS
+An active connected-services subscription for your vehicle. Not affiliated with, endorsed by, or sponsored by Stellantis. "Jeep", "Uconnect" and related marks are the property of their respective owners.
+
+SECURITY NOTICE
+The app talks only to your vehicle manufacturer's own servers, and only to sign in and to read or command your own vehicle. Nothing reaches the developer: no account data, no vehicle data, no analytics. Your access token is kept in the device Keychain, marked device-only, and is erased when you sign out. There is no developer-run server, so there is nothing for us to hold.
+
+INDEPENDENCE
+This is an independent, unofficial client. It is not affiliated with, endorsed by, sponsored by, or supported by any vehicle manufacturer, and it contains no manufacturer content, logos or trademarks. It relies on the connected-services subscription you already pay for, and that service may change or stop working at any time.

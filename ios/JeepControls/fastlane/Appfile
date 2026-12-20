@@ -1,0 +1,4 @@
+# App Store Connect identifiers for Jeep Controls / 4xe Companion
+app_identifier("ai.patelbot.jeepcontrols")
+apple_id(ENV.fetch("APPLE_ID", "you@example.com"))
+team_id(ENV.fetch("TEAM_ID", "YOUR_TEAM_ID"))

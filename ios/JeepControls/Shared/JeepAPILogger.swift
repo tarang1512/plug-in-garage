@@ -1,0 +1,51 @@
+import Foundation
+
+actor JeepAPILogger {
+    static let shared = JeepAPILogger()
+
+    private var lines: [String] = []
+    private let maxLines = 300
+
+    private var fileURL: URL {
+        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return dir.appendingPathComponent("jeep-log.txt")
+    }
+
+    func log(_ message: String) {
+        let timestamp = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
+        lines.append("[\(timestamp)] \(message)")
+        if lines.count > maxLines {
+            lines.removeFirst(lines.count - maxLines)
+        }
+        flush()
+    }
+
+    func allLines() -> String {
+        lines.joined(separator: "\n")
+    }
+
+    func clear() {
+        lines.removeAll()
+        flush()
+    }
+
+    /// Append-only side channel used by the endpoint probe, because the main log
+    /// is cleared on every refresh.
+    func probe(_ message: String) {
+        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let url = dir.appendingPathComponent("probe.txt")
+        let line = "\(Date().timeIntervalSince1970) \(message)\n"
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? line.write(to: url, atomically: true, encoding: .utf8)
+        }
+    }
+
+    private func flush() {
+        let text = lines.isEmpty ? "(no log entries)\n" : lines.joined(separator: "\n")
+        try? text.write(to: fileURL, atomically: true, encoding: .utf8)
+    }
+}

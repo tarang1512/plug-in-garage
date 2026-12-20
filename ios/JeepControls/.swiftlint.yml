@@ -1,0 +1,40 @@
+# SwiftLint (github.com/realm/SwiftLint, 19.8k★) — tuned so it flags real problems
+# in this codebase instead of style noise.
+included:
+  - JeepControls
+  - Shared
+  - JeepControlsWidget
+excluded:
+  - build
+  - _backups
+  - "*.bak*"
+
+disabled_rules:
+  - trailing_whitespace
+  - todo
+  - identifier_name        # vehicle API fields are named after Stellantis payloads
+  - type_name
+  - function_body_length   # SwiftUI views are long by nature
+  - file_length
+  - nesting               # Codable models mirror nested JSON on purpose
+  - trailing_comma        # style preference only
+  - vertical_whitespace   # separators between view sections are deliberate
+  - function_parameter_count  # SigV4 signer takes request context as separate args
+
+opt_in_rules:
+  - empty_count
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - redundant_nil_coalescing
+
+line_length:
+  warning: 140
+  error: 200
+
+cyclomatic_complexity:
+  warning: 20
+  error: 30
+
+type_body_length:
+  warning: 600
+  error: 1000   # ContentView is a large SwiftUI hierarchy; DemoMode embeds the sample payload

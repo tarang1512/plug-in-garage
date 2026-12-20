@@ -1,0 +1,114 @@
+# fastlane — Apple's own release tooling (github.com/fastlane/fastlane, 42k★).
+#
+# Lanes here replace hand-rolled xcodebuild invocations for anything that talks
+# to App Store Connect. Build-only work can still use xcodebuild directly.
+#
+# Auth: an App Store Connect API key, read from ENV so nothing secret lands in
+# git:  ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID
+#
+#   export ASC_KEY_PATH=/path/to/AuthKey_XXXX.p8
+#   export ASC_KEY_ID=XXXXXXXXXX
+#   export ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000
+#
+#   fastlane lanes        # list
+#   fastlane lint         # SwiftLint only
+#   fastlane beta         # public flavour -> TestFlight
+#   fastlane screenshots  # App Store screenshots for required sizes
+#   fastlane metadata     # push store listing text
+#
+default_platform(:ios)
+
+platform :ios do
+  desc "Run SwiftLint"
+  lane :lint do
+    swiftlint(mode: :lint, strict: false, raise_if_swiftlint_error: false)
+  end
+
+  desc "Build the public (login + demo) flavour and upload to TestFlight"
+  lane :beta do
+    key = app_store_connect_api_key(
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      duration: 1200,
+      in_house: false
+    )
+
+    increment_build_number(build_number: Time.now.strftime("%y%m%d%H%M"))
+
+    # Archive + export with the API key, which is the path that has actually
+    # worked here; gym's export step does not pass -allowProvisioningUpdates.
+    # Fastlane runs with fastlane/ as cwd, so resolve the script from __dir__.
+    script = File.expand_path("../scripts/build_public_ipa.sh", __dir__)
+    ipa_path = sh(script).split("\n").last.strip
+    UI.important("Built #{ipa_path}")
+
+    upload_to_testflight(
+      api_key: key,
+      ipa: ipa_path,
+      skip_waiting_for_build_processing: true,
+      changelog: "Public build: on-device sign-in, demo preview, verified commands."
+    )
+  end
+
+  desc "Capture App Store screenshots (demo mode, no login needed)"
+  lane :screenshots do
+    capture_screenshots(
+      project: "JeepControls.xcodeproj",
+      scheme: "JeepControlsUITests",
+      devices: ["iPhone 18 Pro Max", "iPhone Duo", "iPhone 17 Pro"],
+      languages: ["en-US"],
+      output_directory: "fastlane/screenshots",
+    )
+  end
+
+  desc "Push store listing metadata (description, keywords, URLs)"
+  lane :metadata do
+    key = app_store_connect_api_key(
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID")
+    )
+    # precheck cannot inspect in-app purchases with an API key, and we have none.
+    deliver(api_key: key, skip_binary_upload: true, skip_screenshots: true, force: true,
+            precheck_include_in_app_purchases: false,
+            run_precheck_before_submit: false)
+  end
+
+  desc "Upload metadata + screenshots, attach the latest build and submit for review"
+  lane :ship do
+    key = app_store_connect_api_key(
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID")
+    )
+    deliver(
+      api_key: key,
+      metadata_path: "fastlane/metadata",
+      screenshots_path: "fastlane/screenshots",
+      skip_binary_upload: true,
+      skip_metadata: false,
+      skip_screenshots: false,
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Submit for App Review (requires a processed TestFlight build)"
+  lane :release do
+    key = app_store_connect_api_key(
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID")
+    )
+    deliver(
+      api_key: key,
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+end

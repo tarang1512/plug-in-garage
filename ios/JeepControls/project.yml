@@ -1,0 +1,119 @@
+name: JeepControls
+configs:
+  Debug: debug
+  Release: release
+  Public: release
+targets:
+  JeepControls:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: JeepControls
+        excludes:
+          - "Info.plist"
+          - "JeepControls.entitlements"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.patelbot.jeepcontrols
+        INFOPLIST_FILE: JeepControls/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "iPhone Developer"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+      configs:
+        Public:
+          ASSETCATALOG_COMPILER_APPICON_NAME: AppIconPublic
+    entitlements:
+      path: JeepControls/JeepControls.entitlements
+      properties: {}
+    dependencies:
+      - target: JeepControlsWidget
+
+  JeepControlsWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: JeepControlsWidget
+        excludes:
+          - "Info.plist"
+          - "JeepControlsWidget.entitlements"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.patelbot.jeepcontrols.widget
+        INFOPLIST_FILE: JeepControlsWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "iPhone Developer"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+    entitlements:
+      path: JeepControlsWidget/JeepControlsWidget.entitlements
+      properties: {}
+
+  JeepControlsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: JeepControlsUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.patelbot.jeepcontrols.uitests
+        TEST_TARGET_NAME: JeepControls
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "6.0"
+    dependencies:
+      - target: JeepControls
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "5"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    APP_DISPLAY_NAME: Jeep Controls
+  configs:
+    Public:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) REQUIRE_LOGIN"
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIconPublic
+      APP_DISPLAY_NAME: Plug-in Garage
+
+schemes:
+  JeepControlsUITests:
+    build:
+      targets:
+        JeepControls: all
+        JeepControlsUITests: [test]
+    run:
+      config: Public
+    test:
+      config: Public
+      targets:
+        - JeepControlsUITests
+
+  JeepControls:
+    build:
+      targets:
+        JeepControls: all
+        JeepControlsWidget: all
+    run:
+      config: Debug
+    archive:
+      config: Release

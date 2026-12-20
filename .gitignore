@@ -1,0 +1,10 @@
+.DS_Store
+build/
+DerivedData/
+*.xcuserdatad
+*.xcuserstate
+.env
+*.p8
+*.mobileprovision
+fastlane/report.xml
+fastlane/screenshots/screenshots.html
