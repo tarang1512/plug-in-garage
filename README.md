@@ -20,6 +20,19 @@ Your password is never stored and never leaves the device. The access token live
 
 > One deliberate detail worth knowing: the canonical request path must come from `URLComponents.percentEncodedPath`, not `URL.path`. `URL.path` drops a trailing slash, which makes every signed request fail with `403 INVALID_SIGNATURE`.
 
+
+## Configuration
+
+The manufacturer's web client identifies itself with public API keys. They are not user credentials, but they are not ours to redistribute either, so this repository ships placeholders:
+
+```
+YOUR_GIGYA_API_KEY      sign-in service key
+YOUR_VEHICLE_API_KEY    vehicle API key
+YOUR_MFA_API_KEY        PIN-authentication gateway key
+```
+
+Fill them in `Shared/JeepAuth.swift` and `Shared/JeepCloud.swift` with the values your own session uses. Nothing works until you do — the app will fail at sign-in, which is the correct failure mode: no hidden defaults.
+
 ## Build
 
 ```bash
