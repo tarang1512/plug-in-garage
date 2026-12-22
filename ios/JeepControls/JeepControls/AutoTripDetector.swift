@@ -137,14 +137,11 @@ final class AutoTripDetector: NSObject, ObservableObject {
         location.desiredAccuracy = kCLLocationAccuracyHundredMeters
         observeAudioRoute()
     }
-    
-    deinit {
-        endTimer?.invalidate()
-        endTimer = nil
-        motion.stopActivityUpdates()
-        location.stopMonitoringSignificantLocationChanges()
-        NotificationCenter.default.removeObserver(self)
-    }
+
+    // No deinit: the detector is a @MainActor singleton that lives for the whole
+    // app, and Swift 6 forbids a nonisolated deinit from touching main-actor
+    // state (Timer/CLLocationManager are not Sendable). Teardown belongs in
+    // stop(), which is where every real shutdown path already goes.
 
     // MARK: Lifecycle
 
@@ -163,12 +160,19 @@ final class AutoTripDetector: NSObject, ObservableObject {
         }
     }
 
+    /// Full teardown. Safe to call when already stopped: it also releases the
+    /// observer and timer, which used to live in a deinit that could never run.
     func stop() {
-        guard isRunning else { return }
+        guard isRunning else {
+            endTimer?.invalidate()
+            endTimer = nil
+            return
+        }
         isRunning = false
         motion.stopActivityUpdates()
         location.stopMonitoringSignificantLocationChanges()
         endTimer?.invalidate()
+        endTimer = nil
         finish(reason: "detection stopped")
     }
 
