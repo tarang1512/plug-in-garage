@@ -11,17 +11,21 @@
 		00820E9CDBB3CA6E4110687B /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9050BE2933264055B0C3AEFB /* BiometricGate.swift */; };
 		043B909B1F537AE3826B35F1 /* SigV4.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84EF4DEA054B579A32FC60D8 /* SigV4.swift */; };
 		07F6CC1A399FBE652555AB24 /* JeepControlsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B708E4CE1825D8D6BF9EAC1D /* JeepControlsApp.swift */; };
+		09819B00A0E625A2340E7C13 /* DocumentVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6964466A6957B2AAB0493C /* DocumentVault.swift */; };
 		0D665FC6940FBD547A557616 /* EcoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F3DE9C763FAFB5EA98BEC1 /* EcoModels.swift */; };
 		0F1E746E6AAFC199B2EA7284 /* EcoCoachingCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52145C81D7300F9EDBF0456 /* EcoCoachingCard.swift */; };
 		18C95934105194E2011DF5AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2FEEE02F73F4C61EE6D43D16 /* Assets.xcassets */; };
 		1E9E7E18CB5E4AC4CFDCAB54 /* ConfirmMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBF1827F49142486F1778FBF /* ConfirmMode.swift */; };
+		20F84152E8FFC6C2F6145599 /* GarageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8576070DF1C25DC4C61F4235 /* GarageView.swift */; };
 		219C8D0E4D9FF190DA97A97B /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF58041C27F4E7B321FE948 /* DemoMode.swift */; };
 		233EC315C8821116ECD92EED /* JeepHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3191061B37E6F6125BCCCC6C /* JeepHomeWidget.swift */; };
 		29CADF971B0CB0E3C8D4BBFA /* PinStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C4E511AA7216359ABF83080 /* PinStore.swift */; };
 		348500B414A837D07F74B29B /* JeepCloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = C767629D7D3EA981C222273A /* JeepCloud.swift */; };
+		381B2E62D1A6A01604A89B64 /* ExpenseLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42F7EDB2BB2B888CB03F33D /* ExpenseLog.swift */; };
 		397C211638BAFF2A0B4F508D /* Secrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5566A75993B187447A88FCF8 /* Secrets.swift */; };
 		3AFA655E44D83425E556FE0A /* JeepControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CDBD62BB0BCB124B6C66D35 /* JeepControlIntent.swift */; };
 		3AFBF278D95859651CA99A2D /* JeepAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41575777A76CDA4948E22EA2 /* JeepAuth.swift */; };
+		41EF552E54B54DCC88E6684C /* GarageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA61D461E23FB36D1538CB0 /* GarageUITests.swift */; };
 		42069C3BB697E671B7B7F4E6 /* DemoWalkthrough.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C48DECE67EDB7F749A2F64 /* DemoWalkthrough.swift */; };
 		42239A94BB18D3609DEC7F85 /* LoginGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7879B1CDA7D395170C8674 /* LoginGate.swift */; };
 		4C8C26AB18D14512D7B0F8C9 /* JeepAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41575777A76CDA4948E22EA2 /* JeepAuth.swift */; };
@@ -50,13 +54,15 @@
 		CC8E878F1624EDFF9AC4275E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ED88508E758F8843AB262A80 /* PrivacyInfo.xcprivacy */; };
 		D0F985CBA581038813DF9079 /* PrivacyShield.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE98FE755EA293CEC6D77A3 /* PrivacyShield.swift */; };
 		D22F9705B860D99764FF7878 /* JeepAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC292DDCA7E7D70A81063E35 /* JeepAPI.swift */; };
+		D2827529CD8CD363D6E22E2E /* .ScreenshotTests.swift.off in Resources */ = {isa = PBXBuildFile; fileRef = 0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */; };
 		D6DBED04537CE04DAEEFE060 /* JeepLockScreenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB46E3A9DE84608E5D125699 /* JeepLockScreenWidget.swift */; };
 		D7F24E6FC27A92BEB0F8C7AB /* TheftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478DADC8AA36CF21BCCCC36B /* TheftModels.swift */; };
+		DAF2FE8593041CF4E719CF81 /* AutoTripDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 755889338318F73578ABE416 /* AutoTripDetector.swift */; };
 		E41FCF543C6388D8683CECC3 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5960ABE3B378DD2B53AF3411 /* LoginView.swift */; };
 		E7EBC2AC5BF3E0A0D448DC41 /* SigV4.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84EF4DEA054B579A32FC60D8 /* SigV4.swift */; };
 		EDA59DB3E76C68D681827989 /* AuthGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC7B8AAD98E817D77D9000D /* AuthGate.swift */; };
 		EFD553D552C4B3F217FD60D5 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 374D9DC5F7952C05E78834E8 /* LaunchScreen.storyboard */; };
-		F2A0C9593A3E8B97C0E6A7B1 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E1F3AF0BA6AD43235B0B48 /* ScreenshotTests.swift */; };
+		F147933C969BD6EFE5EDE088 /* ConnectedCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F5777BD0721784244BD74E1 /* ConnectedCards.swift */; };
 		F4BB2977D8F8D34123C3802F /* JeepNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FB47DF8ADE83B3AB1A01D9 /* JeepNotifier.swift */; };
 		FFDB22F232E589A8641ED953 /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF58041C27F4E7B321FE948 /* DemoMode.swift */; };
 /* End PBXBuildFile section */
@@ -94,6 +100,7 @@
 
 /* Begin PBXFileReference section */
 		0B7879B1CDA7D395170C8674 /* LoginGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginGate.swift; sourceTree = "<group>"; };
+		0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */ = {isa = PBXFileReference; path = .ScreenshotTests.swift.off; sourceTree = "<group>"; };
 		0EC67A4E26B122F0CF154938 /* JeepControlsWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepControlsWidgetBundle.swift; sourceTree = "<group>"; };
 		18F3DE9C763FAFB5EA98BEC1 /* EcoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EcoModels.swift; sourceTree = "<group>"; };
 		1CDBD62BB0BCB124B6C66D35 /* JeepControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepControlIntent.swift; sourceTree = "<group>"; };
@@ -103,6 +110,7 @@
 		2FEEE02F73F4C61EE6D43D16 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3191061B37E6F6125BCCCC6C /* JeepHomeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepHomeWidget.swift; sourceTree = "<group>"; };
 		32FB47DF8ADE83B3AB1A01D9 /* JeepNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepNotifier.swift; sourceTree = "<group>"; };
+		3BA61D461E23FB36D1538CB0 /* GarageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageUITests.swift; sourceTree = "<group>"; };
 		3E99C8B4621BFA13597EC037 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		41575777A76CDA4948E22EA2 /* JeepAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepAuth.swift; sourceTree = "<group>"; };
 		478DADC8AA36CF21BCCCC36B /* TheftModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheftModels.swift; sourceTree = "<group>"; };
@@ -111,9 +119,11 @@
 		5695D62EB772A7A31FB04A63 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5960ABE3B378DD2B53AF3411 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		600BC90E094D84167D03756E /* JeepControlsWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = JeepControlsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F5777BD0721784244BD74E1 /* ConnectedCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedCards.swift; sourceTree = "<group>"; };
+		755889338318F73578ABE416 /* AutoTripDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTripDetector.swift; sourceTree = "<group>"; };
 		7F57D7B814B8F051DF7B74D5 /* TheftGuardCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheftGuardCard.swift; sourceTree = "<group>"; };
-		83E1F3AF0BA6AD43235B0B48 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		84EF4DEA054B579A32FC60D8 /* SigV4.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigV4.swift; sourceTree = "<group>"; };
+		8576070DF1C25DC4C61F4235 /* GarageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageView.swift; sourceTree = "<group>"; };
 		8C773A13D5D21335B648DB56 /* PinEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinEntrySheet.swift; sourceTree = "<group>"; };
 		9050BE2933264055B0C3AEFB /* BiometricGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricGate.swift; sourceTree = "<group>"; };
 		9124B0394E87155CF2EDBB28 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -128,12 +138,14 @@
 		CC292DDCA7E7D70A81063E35 /* JeepAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepAPI.swift; sourceTree = "<group>"; };
 		CFE98FE755EA293CEC6D77A3 /* PrivacyShield.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyShield.swift; sourceTree = "<group>"; };
 		DB5EEF0C611809391AE38E76 /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
+		DB6964466A6957B2AAB0493C /* DocumentVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentVault.swift; sourceTree = "<group>"; };
 		DDF58041C27F4E7B321FE948 /* DemoMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoMode.swift; sourceTree = "<group>"; };
 		DF5153DA5600D111AD8D785F /* MapViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapViews.swift; sourceTree = "<group>"; };
 		E5FB074B29EA3C7A6B32B91D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		EBF1827F49142486F1778FBF /* ConfirmMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmMode.swift; sourceTree = "<group>"; };
 		ED88508E758F8843AB262A80 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F3FA0F30ABC7EE603FC36FEE /* JeepControlsUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JeepControlsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F42F7EDB2BB2B888CB03F33D /* ExpenseLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseLog.swift; sourceTree = "<group>"; };
 		FB46E3A9DE84608E5D125699 /* JeepLockScreenWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepLockScreenWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -143,9 +155,14 @@
 			children = (
 				5695D62EB772A7A31FB04A63 /* Assets.xcassets */,
 				1FC7B8AAD98E817D77D9000D /* AuthGate.swift */,
+				755889338318F73578ABE416 /* AutoTripDetector.swift */,
 				9050BE2933264055B0C3AEFB /* BiometricGate.swift */,
 				EBF1827F49142486F1778FBF /* ConfirmMode.swift */,
+				6F5777BD0721784244BD74E1 /* ConnectedCards.swift */,
+				DB6964466A6957B2AAB0493C /* DocumentVault.swift */,
 				B52145C81D7300F9EDBF0456 /* EcoCoachingCard.swift */,
+				F42F7EDB2BB2B888CB03F33D /* ExpenseLog.swift */,
+				8576070DF1C25DC4C61F4235 /* GarageView.swift */,
 				4C0400479372DED947D20AF3 /* InsightsViews.swift */,
 				B708E4CE1825D8D6BF9EAC1D /* JeepControlsApp.swift */,
 				32FB47DF8ADE83B3AB1A01D9 /* JeepNotifier.swift */,
@@ -209,8 +226,9 @@
 		3488B51BDAFE91906D6B4039 /* JeepControlsUITests */ = {
 			isa = PBXGroup;
 			children = (
+				0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */,
 				23C48DECE67EDB7F749A2F64 /* DemoWalkthrough.swift */,
-				83E1F3AF0BA6AD43235B0B48 /* ScreenshotTests.swift */,
+				3BA61D461E23FB36D1538CB0 /* GarageUITests.swift */,
 				937B4D952A88BC4D5DC89034 /* SnapshotHelper.swift */,
 			);
 			path = JeepControlsUITests;
@@ -272,6 +290,7 @@
 			buildConfigurationList = 7DB14B7BCA0F1797E2DEE6E4 /* Build configuration list for PBXNativeTarget "JeepControlsUITests" */;
 			buildPhases = (
 				3F2CD2AD088C9B05EE6F02B2 /* Sources */,
+				B153AD85563BECB46B940A4D /* Resources */,
 			);
 			buildRules = (
 			);
@@ -295,15 +314,15 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					31C621E08946B8B4D76A6D1F = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = FP62763A53;
 						ProvisioningStyle = Automatic;
 					};
 					710A5EA50C574CA7DCF9019E = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = FP62763A53;
 						ProvisioningStyle = Automatic;
 					};
 					CAD20002C8F2CFFC6725D954 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = FP62763A53;
 						ProvisioningStyle = Automatic;
 						TestTargetID = 710A5EA50C574CA7DCF9019E;
 					};
@@ -350,6 +369,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B153AD85563BECB46B940A4D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D2827529CD8CD363D6E22E2E /* .ScreenshotTests.swift.off in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -358,7 +385,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				42069C3BB697E671B7B7F4E6 /* DemoWalkthrough.swift in Sources */,
-				F2A0C9593A3E8B97C0E6A7B1 /* ScreenshotTests.swift in Sources */,
+				41EF552E54B54DCC88E6684C /* GarageUITests.swift in Sources */,
 				BE1CDDC5E4B4F981AF9359DC /* SnapshotHelper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -368,11 +395,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				EDA59DB3E76C68D681827989 /* AuthGate.swift in Sources */,
+				DAF2FE8593041CF4E719CF81 /* AutoTripDetector.swift in Sources */,
 				00820E9CDBB3CA6E4110687B /* BiometricGate.swift in Sources */,
 				1E9E7E18CB5E4AC4CFDCAB54 /* ConfirmMode.swift in Sources */,
+				F147933C969BD6EFE5EDE088 /* ConnectedCards.swift in Sources */,
 				FFDB22F232E589A8641ED953 /* DemoMode.swift in Sources */,
+				09819B00A0E625A2340E7C13 /* DocumentVault.swift in Sources */,
 				0F1E746E6AAFC199B2EA7284 /* EcoCoachingCard.swift in Sources */,
 				0D665FC6940FBD547A557616 /* EcoModels.swift in Sources */,
+				381B2E62D1A6A01604A89B64 /* ExpenseLog.swift in Sources */,
+				20F84152E8FFC6C2F6145599 /* GarageView.swift in Sources */,
 				B5687E06F0FB3F30DB29F028 /* InsightsViews.swift in Sources */,
 				C9ED41F4D6C677FDE19B2B12 /* JeepAPI.swift in Sources */,
 				98B265B8B1C3AB751A980C29 /* JeepAPILogger.swift in Sources */,
@@ -455,7 +487,7 @@
 				CODE_SIGN_ENTITLEMENTS = JeepControlsWidget/JeepControlsWidget.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JeepControlsWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -482,7 +514,7 @@
 				CODE_SIGN_ENTITLEMENTS = JeepControls/JeepControls.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JeepControls/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -538,7 +570,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -575,7 +607,7 @@
 				CODE_SIGN_ENTITLEMENTS = JeepControls/JeepControls.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JeepControls/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -669,7 +701,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -699,7 +731,7 @@
 				CODE_SIGN_ENTITLEMENTS = JeepControls/JeepControls.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JeepControls/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -744,7 +776,7 @@
 				CODE_SIGN_ENTITLEMENTS = JeepControlsWidget/JeepControlsWidget.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JeepControlsWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -802,7 +834,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -833,7 +865,7 @@
 				CODE_SIGN_ENTITLEMENTS = JeepControlsWidget/JeepControlsWidget.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FP62763A53;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JeepControlsWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

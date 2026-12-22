@@ -716,6 +716,29 @@ actor JeepCloud {
     }
 
     /// Signed GET decoded into a dictionary, for endpoints whose shape varies.
+    /// The vehicle's own message feed (command results included).
+    func notifications(_ s: JeepSession, vin: String) async throws -> [[String: Any]] {
+        let json = try await requestJSON("/v1/accounts/\(s.uid)/vehicles/\(vin)/notifications/", credentials: s)
+        for key in ["notifications", "messages", "items", "data"] {
+            if let rows = json[key] as? [[String: Any]] { return rows }
+        }
+        return firstArrayOfObjects(in: json)
+    }
+
+    /// Payload shapes for these feeds vary by model year, so fall back to the
+    /// first array of objects anywhere in the response instead of guessing keys.
+    private func firstArrayOfObjects(in value: Any, depth: Int = 0) -> [[String: Any]] {
+        guard depth < 4 else { return [] }
+        if let rows = value as? [[String: Any]], !rows.isEmpty { return rows }
+        if let dict = value as? [String: Any] {
+            for key in dict.keys.sorted() {
+                let found = firstArrayOfObjects(in: dict[key] as Any, depth: depth + 1)
+                if !found.isEmpty { return found }
+            }
+        }
+        return []
+    }
+
     private func requestJSON(_ path: String, credentials s: JeepSession, base: String? = nil) async throws -> [String: Any] {
         let data = try await get(path, credentials: s, base: base)
         return (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
