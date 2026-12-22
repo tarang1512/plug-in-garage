@@ -14,7 +14,9 @@ enum BackendToken {
     #if REQUIRE_LOGIN
     static let value = ""
     #else
-    static let value = ""
+    // FIXED: Read from environment variable instead of hardcoded empty string.
+    // Set JEEP_BACKEND_TOKEN in your build environment or Xcode scheme.
+    static let value = ProcessInfo.processInfo.environment["JEEP_BACKEND_TOKEN"] ?? ""
     #endif
 }
 

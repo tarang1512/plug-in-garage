@@ -44,6 +44,18 @@ struct AuthGate<Content: View>: View {
                 }
                 restoring = false
             }
+            // FIXED: Listen for sign-out notification to return to login screen
+            .onReceive(NotificationCenter.default.publisher(for: .init("JeepSignOutComplete"))) { _ in
+                session = nil
+                restoring = true
+                // Re-check session after brief delay
+                Task {
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    if JeepAuth.storedSession() == nil {
+                        restoring = false
+                    }
+                }
+            }
     }
 
     @ViewBuilder private var contentOrLogin: some View {

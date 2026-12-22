@@ -637,17 +637,16 @@ private struct TripRow: View {
                     .foregroundStyle(Theme.textSecondary)
             }
 
+            // FIXED: Progress bar now correctly shows EV portion (green) vs gas (background)
             HStack(spacing: 0) {
                 Rectangle()
-                    .fill(Theme.success)
-                    .frame(width: nil, height: 8, alignment: .leading)
-                    .frame(maxWidth: .infinity)
+                    .fill(Theme.surfaceSunken)
+                    .frame(height: 8)
                     .overlay(alignment: .leading) {
                         GeometryReader { geo in
                             Rectangle()
-                                .fill(Theme.surfaceSunken)
-                                .frame(width: geo.size.width * (1 - CGFloat(evPct)), height: 8)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .fill(Theme.success)
+                                .frame(width: geo.size.width * CGFloat(evPct), height: 8)
                         }
                     }
             }
