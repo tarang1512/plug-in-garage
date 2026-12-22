@@ -34,7 +34,11 @@ targets:
           ASSETCATALOG_COMPILER_APPICON_NAME: AppIconPublic
     entitlements:
       path: JeepControls/JeepControls.entitlements
-      properties: {}
+      properties:
+        com.apple.security.application-groups:
+          - group.ai.patelbot.jeepcontrols
+        keychain-access-groups:
+          - "$(AppIdentifierPrefix)ai.patelbot.jeepcontrols"
     dependencies:
       - target: JeepControlsWidget
 
@@ -65,7 +69,11 @@ targets:
         SWIFT_STRICT_CONCURRENCY: minimal
     entitlements:
       path: JeepControlsWidget/JeepControlsWidget.entitlements
-      properties: {}
+      properties:
+        com.apple.security.application-groups:
+          - group.ai.patelbot.jeepcontrols
+        keychain-access-groups:
+          - "$(AppIdentifierPrefix)ai.patelbot.jeepcontrols"
 
   JeepControlsUITests:
     type: bundle.ui-testing
