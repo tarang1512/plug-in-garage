@@ -42,15 +42,20 @@ actor JeepAPILogger {
         } else {
             try? line.write(to: url, atomically: true, encoding: .utf8)
         }
+        excludeFromBackup(at: url)
     }
 
     /// The log holds VIN, coordinates and command outcomes. Keep it out of
     /// iCloud/iTunes backups so vehicle data does not travel off the device.
     private func excludeFromBackup() {
+        excludeFromBackup(at: fileURL)
+    }
+
+    private func excludeFromBackup(at url: URL) {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
-        var url = fileURL
-        try? url.setResourceValues(values)
+        var target = url
+        try? target.setResourceValues(values)
     }
 
     private func flush() {

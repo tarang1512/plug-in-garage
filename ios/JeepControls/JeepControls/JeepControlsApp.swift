@@ -69,6 +69,10 @@ struct ContentView: View {
     @State private var showPinPrompt = false
     @State private var pinAction: JeepAction?
     @State private var address: String = ""
+    /// Last range reading persisted to the App Group. Shown as a fallback when
+    /// the live dashboard fetch fails (vehicle unreachable, signed out, etc).
+    @State private var cachedRangeMiles: Double?
+    @State private var cachedRangeAt: Date?
 
     enum FlashKind { case success, failure }
 
@@ -259,6 +263,15 @@ struct ContentView: View {
             .background(Capsule().fill(Theme.surface))
             .overlay(Capsule().strokeBorder(Theme.hairlineStrong, lineWidth: 1))
 
+            if dash == nil, let cached = cachedRangeLabel {
+                Text(cached)
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Theme.textTertiary)
+                    .padding(.horizontal, 9).padding(.vertical, 5)
+                    .background(Capsule().fill(Theme.surface))
+                    .overlay(Capsule().strokeBorder(Theme.hairlineStrong, lineWidth: 1))
+            }
+
             Button {
                 Task {
                     logs = await JeepAPILogger.shared.allLines()
@@ -278,6 +291,15 @@ struct ContentView: View {
     private var connectionLabel: String {
         if dash != nil { return errorText == nil ? "Live" : "Limited" }
         return errorText == nil ? "Syncing" : "Offline"
+    }
+
+    /// Range fallback shown in the header when the live fetch fails. Avoids
+    /// the range card flashing "—" every time the API hiccups.
+    private var cachedRangeLabel: String? {
+        guard let miles = cachedRangeMiles else { return nil }
+        let ago = cachedRangeAt.map { freshnessLabel(ageSeconds: Date().timeIntervalSince($0)) } ?? ""
+        let suffix = ago.isEmpty ? "" : " · \(ago)"
+        return String(format: "%.0f mi last known%@", miles, suffix)
     }
     private var connectionColor: Color {
         if dash != nil { return errorText == nil ? Theme.success : Theme.warning }
@@ -602,6 +624,9 @@ struct ContentView: View {
                 dash = d
                 errorText = nil
             }
+            // Persist the most recent range reading into the App Group so the
+            // widget (and a later failed refresh) can still show a number.
+            JeepWidgetSnapshot.storeRangeMiles(d.range.totalMiles)
             // Publish the fresh snapshot to the App Group so the widget mirrors
             // the app immediately (same suite + entry key the widget provider reads).
             var resolved: String?
@@ -618,6 +643,10 @@ struct ContentView: View {
         } catch {
             withAnimation(Theme.springSnappy) { errorText = error.localizedDescription }
             logs = await JeepAPILogger.shared.allLines()
+            if let cached = JeepWidgetSnapshot.loadRangeMiles() {
+                cachedRangeMiles = cached.miles
+                cachedRangeAt = cached.fetchedAt
+            }
         }
         // Load (or refresh) which commands this VIN actually supports, so the
         // controls grid never offers a button the car cannot honour.
@@ -679,6 +708,14 @@ struct ContentView: View {
 
         isLoading = true
         await JeepAPILogger.shared.clear()
+        // Public builds require Face ID / passcode before every vehicle
+        // command. Personal builds skip it. The PIN the cloud still asks for
+        // is a separate factor, handled inside JeepAPI.send.
+        if !await BiometricGate.authorize(reason: "\(action.title) your vehicle") {
+            Haptic.tap()
+            isLoading = false
+            return
+        }
         do {
             let result = try await JeepAPI.shared.send(action: action)
 

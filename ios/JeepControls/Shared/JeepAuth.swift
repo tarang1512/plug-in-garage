@@ -11,14 +11,14 @@ struct JeepSession: Codable, Sendable {
     let savedAt: Date
     /// Cognito identity id + OpenID token, kept so credentials can be refreshed
     /// without asking the user to sign in again.
-    var identityId: String?
-    var identityToken: String?
+    let identityId: String?
+    let identityToken: String?
     /// Gigya login token. Lets the app mint a fresh identity token without the
     /// user's password, so a session survives past the one-hour AWS credential
     /// window. Stored in the Keychain with the rest of the session.
-    var loginToken: String?
+    let loginToken: String?
     /// Server-granted session lifetime in seconds, when it reported one.
-    var sessionLifetime: Double?
+    let sessionLifetime: Double?
 
     var isExpired: Bool { credentials.expiration <= Date().addingTimeInterval(60) }
 }

@@ -28,7 +28,13 @@ struct TheftGuardCard: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .tint(Theme.success)
-                .onChange(of: enabled) { _, _ in Task { await apply() } }
+                .onChange(of: enabled) { _, _ in
+                    // load() can echo the server state back into `enabled` once
+                    // busy has cleared; that would re-enter apply() and bounce
+                    // the toggle visually. Drop re-fires while busy.
+                    guard !busy else { return }
+                    Task { await apply() }
+                }
 
                 if enabled {
                     HStack {

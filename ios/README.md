@@ -1,4 +1,4 @@
-# Jeep Controls — iOS App + Widgets
+# Plug-in Garage — iOS App + Widgets
 
 Standalone iOS app and widget extension to lock/unlock/remote-start a Jeep Grand Cherokee 4xe. The app talks directly to the Stellantis/Uconnect cloud API from the iPhone — no backend, no Mac, no OpenClaw dependency.
 

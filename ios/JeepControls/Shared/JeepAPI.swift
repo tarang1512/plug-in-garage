@@ -420,6 +420,11 @@ enum JeepWidgetSnapshot {
     static let suiteName = "group.ai.patelbot.jeepcontrols"
     static let entryKey = "jeep.widget.entry"
     static let addressKey = "jeep.widget.address"
+    /// Last successful range reading (miles). Survives process restarts so the
+    /// widget and the app can still show a useful number when Stellantis is
+    /// unreachable on a cold launch.
+    static let rangeMilesKey = "jeep.widget.rangeMiles"
+    static let rangeAtKey = "jeep.widget.rangeAt"
 
     static func sharedDefaults() -> UserDefaults {
         UserDefaults(suiteName: suiteName) ?? .standard
@@ -473,6 +478,27 @@ enum JeepWidgetSnapshot {
 
     static func storeAddress(_ address: String) {
         sharedDefaults().set(address, forKey: addressKey)
+    }
+
+    /// Persist the most recent range reading. Called by the app on every
+    /// successful dashboard fetch; the widget reads it directly via the same
+    /// App Group suite on cold start.
+    static func storeRangeMiles(_ miles: Double?) {
+        guard let miles, miles > 0 else { return }
+        let defaults = sharedDefaults()
+        defaults.set(miles, forKey: rangeMilesKey)
+        defaults.set(Date().timeIntervalSince1970, forKey: rangeAtKey)
+    }
+
+    /// Returns the cached range and when it was recorded, or nil if there is
+    /// nothing useful to show (no cache, or the cache is over a day old).
+    static func loadRangeMiles(maxAge: TimeInterval = 86_400) -> (miles: Double, fetchedAt: Date)? {
+        let defaults = sharedDefaults()
+        guard let miles = defaults.object(forKey: rangeMilesKey) as? Double, miles > 0,
+              let ts = defaults.object(forKey: rangeAtKey) as? Double else { return nil }
+        let date = Date(timeIntervalSince1970: ts)
+        if Date().timeIntervalSince(date) > maxAge { return nil }
+        return (miles, date)
     }
 }
 
@@ -587,9 +613,11 @@ actor JeepAPI {
     private var cached: (date: Date, dash: JeepDashboard)?
 
     init() {
-        let config = URLSessionConfiguration.default
+        // Ephemeral: nothing in URLCache / HTTPCookieStorage / credential store
+        // outlives the process. The backend auths by header token, not cookies,
+        // so there is nothing useful to persist here.
+        let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 60
-        config.httpShouldSetCookies = false
         self.session = URLSession(configuration: config)
     }
 
@@ -608,8 +636,12 @@ actor JeepAPI {
         }
         await JeepAPILogger.shared.log("→ \(http.statusCode)")
         guard http.statusCode < 400 else {
-            let body = String(data: data, encoding: .utf8) ?? ""
-            throw JeepAPIError.apiError(http.statusCode, body)
+            // Truncate and flatten the body: raw responses can echo request
+            // bodies (e.g. mirrored tokens) and shouldn't reach user-facing UI
+            // or the on-disk log unredacted.
+            let raw = String(data: data.prefix(120), encoding: .utf8) ?? ""
+            let safe = raw.replacingOccurrences(of: "\n", with: " ")
+            throw JeepAPIError.apiError(http.statusCode, safe)
         }
         return data
     }
@@ -686,6 +718,7 @@ actor JeepAPI {
     /// Enable or disable theft-alarm notifications, optionally with a
     /// suppression window. Returns the upstream correlation id.
     func setTheftNotifications(enabled: Bool, suppression: TheftSuppression?) async throws -> String? {
+        if DemoMode.isActive { return "demo-cid" }
         if LoginGate.required { throw JeepAPIError.invalidResponse }
         var body: [String: Any] = ["enabled": enabled]
         if let suppression { body["suppression"] = suppression.rawValue }
@@ -705,6 +738,19 @@ actor JeepAPI {
 
     /// Most recent trip's eco summary.
     func ecoLastTrip(profile: String? = nil) async throws -> EcoTrip? {
+        if DemoMode.isActive {
+            let now = Date().timeIntervalSince1970 * 1000
+            return EcoTrip(
+                startDate: now - 3_600_000, endDate: now,
+                ecoIndex: 82, acceleration: 90, deceleration: 78, speedIndex: 80,
+                totalDistance: EcoValue(value: 12.4, unit: "km"),
+                totalRuntime: EcoValue(value: 22, unit: "min"),
+                avgSpeed: EcoValue(value: 33.8, unit: "km/h"),
+                avgFuelConsumption: nil,
+                avgEnergyConsumption: EcoValue(value: 14.2, unit: "kWh/100km"),
+                CO2SavedPercentage: 100,
+                drivenElectricOnlyPercentage: 100)
+        }
         let q = profile.map {
             "?profile=" + ($0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? $0)
         } ?? ""
@@ -713,13 +759,26 @@ actor JeepAPI {
 
     /// Best-scoring trip on record.
     func ecoBestTrip(profile: String? = nil) async throws -> EcoTrip? {
+        if DemoMode.isActive {
+            let now = Date().timeIntervalSince1970 * 1000
+            return EcoTrip(
+                startDate: now - 7 * 86_400_000, endDate: now - 7 * 86_400_000 + 3_600_000,
+                ecoIndex: 95, acceleration: 98, deceleration: 92, speedIndex: 96,
+                totalDistance: EcoValue(value: 18.6, unit: "km"),
+                totalRuntime: EcoValue(value: 28, unit: "min"),
+                avgSpeed: EcoValue(value: 39.9, unit: "km/h"),
+                avgFuelConsumption: nil,
+                avgEnergyConsumption: EcoValue(value: 11.4, unit: "kWh/100km"),
+                CO2SavedPercentage: 100,
+                drivenElectricOnlyPercentage: 100)
+        }
         let q = profile.map {
             "?profile=" + ($0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? $0)
         } ?? ""
         return try EcoDecoding.trip(from: try await request("eco/best-trip" + q))
     }
 
-    func send(action: JeepAction) async throws -> CommandResponse {
+    func send(action: JeepAction, awaitConfirmation: Bool = true) async throws -> CommandResponse {
         if DemoMode.isActive {
             // Pretend the command worked so reviewers can exercise the UI.
             let json = #"{"vin":"DEMO","action":"\(action.rawValue)","command_id":"demo","# +
@@ -741,6 +800,15 @@ actor JeepAPI {
             let correlation = try await JeepCloud.shared.command(
                 session, vin: vin, name: wire.name,
                 apiVersion: wire.version, path: wire.path, pinAuthToken: pinToken)
+            // Widget intents have ~30s and the poll takes up to 40s, so the
+            // widget path skips waiting and tells the user to check the app.
+            if !awaitConfirmation {
+                cached = nil
+                return CommandResponse(
+                    vin: vin, action: action.rawValue, command_id: correlation,
+                    supported: true, state: "pending", verified: false,
+                    detail: "Sent — open the app to confirm.")
+            }
             let op = await JeepCloud.shared.awaitOperation(
                 session, vin: vin, correlationId: correlation)
             cached = nil
