@@ -170,8 +170,23 @@ actor JeepCloud {
     }
 
     /// Signed GET against the vehicle API.
+    ///
+    /// The vehicle API answers 403 `INVALID_API_KEY` when the SigV4 signature is
+    /// made with credentials it will not accept — typically a Cognito credential
+    /// set that has gone stale. Re-mint once from the stored identity token and
+    /// retry, so a long-lived session repairs itself instead of showing
+    /// "Offline" until the user signs in again.
     func get(_ path: String, credentials s: JeepSession) async throws -> Data {
-        try await get(path, credentials: s, base: nil)
+        do {
+            return try await get(path, credentials: s, base: nil)
+        } catch JeepCloudError.http(403) {
+            await JeepAPILogger.shared.log("cloud 403 — re-minting credentials and retrying once")
+            guard let renewed = await JeepAuth.shared.refreshIfPossible(s) else {
+                await JeepAPILogger.shared.log("re-mint failed: no usable login token")
+                throw JeepCloudError.http(403)
+            }
+            return try await get(path, credentials: renewed, base: nil)
+        }
     }
 
 
