@@ -12,7 +12,7 @@ import Foundation
 /// signed with AWS SigV4, service `execute-api`, region us-east-1.
 enum JeepCloudEndpoint {
     static let base = "https://channels.sdpr-02.fcagcv.com"
-    static let apiKey = "YOUR_VEHICLE_API_KEY"
+    static let apiKey = "OgNqp2eAv84oZvMrXPIzP8mR8a6d9bVm1aaH9LqU"
     static let region = "us-east-1"
     static let service = "execute-api"
     static let locale = "en_us"
@@ -20,7 +20,7 @@ enum JeepCloudEndpoint {
     /// PIN authentication lives on the MFA gateway, with its own API key, and
     /// takes the vehicle's service-delivery-platform segment in the path.
     static let mfaBase = "https://mfa.fcl-02.fcagcv.com"
-    static let mfaKey = "YOUR_MFA_API_KEY"
+    static let mfaKey = "fNQO6NjR1N6W0E5A6sTzR3YY4JGbuPv48Nj9aZci"
     static let sdp = "ignite"
 }
 

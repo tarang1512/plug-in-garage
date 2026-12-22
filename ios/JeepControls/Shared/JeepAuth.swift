@@ -44,9 +44,12 @@ enum JeepAuthError: LocalizedError {
 /// Brand configuration for the US Jeep account.
 enum JeepBrand {
     static let loginBase = "https://login-us.jeep.com"
-    static let gigyaKey = "YOUR_GIGYA_API_KEY"
+    /// Public Gigya API key shipped inside the official Jeep app and website.
+    /// Not a secret: it identifies the app to Gigya, it does not authorize
+    /// anything on its own. Login still needs the user's own credentials.
+    static let gigyaKey = "3_5qxvrevRPG7--nEXe6huWdVvF5kV7bmmJcyLdaTJ8A45XUYpaR398QNeHkd7EB1X"
     static let tokenURL = "https://authz.sdpr-02.fcagcv.com/v2/cognito/identity/token"
-    static let apiKey = "YOUR_VEHICLE_API_KEY"
+    static let apiKey = "OgNqp2eAv84oZvMrXPIzP8mR8a6d9bVm1aaH9LqU"
     static let region = "us-east-1"
     static let locale = "en_us"
     static let userAgent = "okhttp/4.12.0"
