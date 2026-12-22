@@ -106,7 +106,8 @@ actor JeepAuth {
            let creds = try? await cognitoCredentials(identityId: identityId, token: token) {
             let renewed = JeepSession(uid: session.uid, credentials: creds, savedAt: Date(),
                                       identityId: identityId, identityToken: token,
-                                      loginToken: session.loginToken)
+                                      loginToken: session.loginToken,
+                                      sessionLifetime: session.sessionLifetime)
             try? Keychain.save(renewed)
             return renewed
         }
@@ -119,7 +120,8 @@ actor JeepAuth {
         }
         let renewed = JeepSession(uid: session.uid, credentials: creds, savedAt: Date(),
                                   identityId: identityId, identityToken: token,
-                                  loginToken: loginToken)
+                                  loginToken: loginToken,
+                                  sessionLifetime: session.sessionLifetime)
         try? Keychain.save(renewed)
         return renewed
     }
