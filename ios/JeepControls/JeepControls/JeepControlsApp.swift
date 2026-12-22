@@ -711,7 +711,8 @@ struct ContentView: View {
         // Public builds require Face ID / passcode before every vehicle
         // command. Personal builds skip it. The PIN the cloud still asks for
         // is a separate factor, handled inside JeepAPI.send.
-        if !await BiometricGate.authorize(reason: "\(action.title) your vehicle") {
+        let authorized = await BiometricGate.authorize(reason: "\(action.title) your vehicle")
+        if !authorized {
             Haptic.tap()
             isLoading = false
             return

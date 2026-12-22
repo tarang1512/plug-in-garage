@@ -295,15 +295,15 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					31C621E08946B8B4D76A6D1F = {
-						
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					710A5EA50C574CA7DCF9019E = {
-						
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					CAD20002C8F2CFFC6725D954 = {
-						
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 						TestTargetID = 710A5EA50C574CA7DCF9019E;
 					};
