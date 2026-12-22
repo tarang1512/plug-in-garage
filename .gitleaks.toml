@@ -1,0 +1,25 @@
+# gitleaks configuration.
+#
+# The Jeep/Uconnect API keys below are **client-side identifiers** that ship
+# inside the official Jeep mobile app and website. They tell Gigya and the
+# vehicle cloud which app is calling; they authorize nothing on their own.
+# Sign-in still requires the user's own Jeep credentials, and every vehicle
+# request is scoped to that user's session token.
+#
+# They are therefore not secrets and must be allowlisted, otherwise the
+# default ruleset blocks every build that touches login. Values mirror what the
+# open-source py-uconnect library publishes.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public Jeep/Uconnect client API keys (not credentials)"
+regexes = [
+  '''OgNqp2eAv84oZvMrXPIzP8mR8a6d9bVm1aaH9LqU''',
+  '''3_5qxvrevRPG7--nEXe6huWdVvF5kV7bmmJcyLdaTJ8A45XUYpaR398QNeHkd7EB1X''',
+  '''fNQO6NjR1N6W0E5A6sTzR3YY4JGbuPv48Nj9aZci''',
+]
+paths = [
+  '''ios/JeepControls/Shared/JeepAuth\.swift''',
+  '''ios/JeepControls/Shared/JeepCloud\.swift''',
+]
