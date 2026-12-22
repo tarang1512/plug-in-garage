@@ -48,12 +48,14 @@ struct AuthGate<Content: View>: View {
             .onReceive(NotificationCenter.default.publisher(for: .init("JeepSignOutComplete"))) { _ in
                 session = nil
                 restoring = true
-                // Re-check session after brief delay
+                // Re-check the session after a brief delay, then always leave
+                // the restoring state. The old code only cleared `restoring` when
+                // no session was left, so any surviving session parked the app on
+                // the spinner forever after a sign-out.
                 Task {
                     try? await Task.sleep(nanoseconds: 500_000_000)
-                    if JeepAuth.storedSession() == nil {
-                        restoring = false
-                    }
+                    session = JeepAuth.storedSession()
+                    restoring = false
                 }
             }
     }
