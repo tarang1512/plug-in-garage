@@ -9,9 +9,9 @@ enum JeepActionEnum: String, AppEnum {
     case liftgateUnlock, trunkUnlock
     case preconditionOn, vent
 
-    nonisolated(unsafe) static var typeDisplayRepresentation: TypeDisplayRepresentation = "Vehicle Action"
+    nonisolated static let typeDisplayRepresentation: TypeDisplayRepresentation = "Vehicle Action"
 
-    nonisolated(unsafe) static var caseDisplayRepresentations: [JeepActionEnum: DisplayRepresentation] = [
+    nonisolated static let caseDisplayRepresentations: [JeepActionEnum: DisplayRepresentation] = [
         .lock: "Lock",
         .unlock: "Unlock",
         .start: "Start",
@@ -65,8 +65,10 @@ struct JeepControlIntent: AppIntent {
     /// Widget buttons must run without foregrounding the app.
     static let openAppWhenRun: Bool = false
 
-    /// Short timeout so iOS doesn't kill the widget interaction.
-    static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    /// Face ID / device passcode is required before any vehicle command,
+    /// even from the lock-screen widget. Without this, anyone holding an
+    /// unlocked phone could fire a remote command.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Action")
     var action: JeepActionEnum
@@ -81,10 +83,11 @@ struct JeepControlIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         do {
-            _ = try await JeepAPI.shared.send(action: action.action)
-            // Ask WidgetKit to reload; the widget's own provider refetches.
+            // Skip the 40s poll: widget intents have ~30s, and the user gets
+            // the verification banner from the app on the next refresh.
+            _ = try await JeepAPI.shared.send(action: action.action, awaitConfirmation: false)
             WidgetCenter.shared.reloadAllTimelines()
-            return .result(dialog: "\(action.action.title) sent")
+            return .result(dialog: "\(action.action.title) sent — open the app to confirm.")
         } catch {
             return .result(dialog: "Failed: \(error.localizedDescription)")
         }

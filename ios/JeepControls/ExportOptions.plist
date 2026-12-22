@@ -20,9 +20,9 @@
     <string>iPhone Distribution</string>
     <key>provisioningProfiles</key>
     <dict>
-        <key>com.tarange.jeepcontrols</key>
+        <key>ai.patelbot.jeepcontrols</key>
         <string>Jeep Controls App Store</string>
-        <key>com.tarange.jeepcontrols.widget</key>
+        <key>ai.patelbot.jeepcontrols.widget</key>
         <string>Jeep Controls Widget App Store</string>
     </dict>
     <key>destination</key>

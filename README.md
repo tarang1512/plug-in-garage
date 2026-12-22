@@ -4,6 +4,12 @@ An iOS client for a plug-in hybrid vehicle's **own** connected-services account.
 
 **Unofficial.** Not affiliated with, endorsed by, sponsored by, or supported by any vehicle manufacturer. No manufacturer code, logos or content are included. Access uses the connected-services subscription the owner already pays for.
 
+## Live on the App Store
+
+Plug-in Garage is live on the App Store: https://apps.apple.com/app/id6848924547
+
+App Store screenshots: see `screenshots/`
+
 ## Why it exists
 
 The manufacturer's app is the only way to reach this data, and it is slow and cluttered. This presents the same data plainly, states when a value is missing instead of showing a fake zero, and reports what the vehicle actually did rather than implying success.
