@@ -256,6 +256,7 @@ struct PulseDot: View {
 
 // MARK: - Haptics
 
+@MainActor
 enum Haptic {
     static func tap() {
         let g = UIImpactFeedbackGenerator(style: .medium)

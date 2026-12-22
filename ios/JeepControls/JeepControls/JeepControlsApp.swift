@@ -25,7 +25,7 @@ struct JeepControlsApp: App {
 }
 
 enum AppTab: String, CaseIterable, Identifiable {
-    case vehicle, energy, plan, history, profile
+    case vehicle, energy, plan, history, garage, profile
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -33,6 +33,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .energy: return "Energy"
         case .plan: return "Stats"
         case .history: return "History"
+        case .garage: return "Garage"
         case .profile: return "Profile"
         }
     }
@@ -42,6 +43,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .energy: return "bolt.fill"
         case .plan: return "chart.bar.fill"
         case .history: return "chart.xyaxis.line"
+        case .garage: return "shippingbox.fill"
         case .profile: return "person.crop.circle.fill"
         }
     }
@@ -91,6 +93,7 @@ struct ContentView: View {
                     EnergyTabView(dash: dash).tag(AppTab.energy)
                     PlanTabView(dash: dash).tag(AppTab.plan)
                     HistoryTabView(dash: dash).tag(AppTab.history)
+                    GarageView().tag(AppTab.garage)
                     ProfileView(dash: $dash).tag(AppTab.profile)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
@@ -117,8 +120,12 @@ struct ContentView: View {
         ) {
             Button(DemoMode.isActive ? "Exit preview" : "Delete and sign out", role: .destructive) {
                 DemoMode.isActive = false
-                JeepAuth.shared.signOut()
-                exit(0)
+                // await: signOut is actor-isolated, and exit(0) must not race the
+                // keychain wipe or the token survives the "delete" path.
+                Task {
+                    await JeepAuth.shared.signOut()
+                    exit(0)
+                }
             }
             Button("Cancel", role: .cancel) { }
         } message: {

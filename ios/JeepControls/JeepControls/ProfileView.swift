@@ -126,8 +126,12 @@ struct ProfileView: View {
         Button {
             signedOut = true
             DemoMode.isActive = false
-            JeepAuth.shared.signOut()
-            exit(0)
+            // Sign-out is actor-isolated: await it, otherwise exit(0) can kill the
+            // process before the keychain is cleared and the user stays signed in.
+            Task {
+                await JeepAuth.shared.signOut()
+                exit(0)
+            }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "rectangle.portrait.and.arrow.right")
