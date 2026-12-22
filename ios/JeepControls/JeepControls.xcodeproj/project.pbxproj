@@ -54,7 +54,6 @@
 		CC8E878F1624EDFF9AC4275E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ED88508E758F8843AB262A80 /* PrivacyInfo.xcprivacy */; };
 		D0F985CBA581038813DF9079 /* PrivacyShield.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE98FE755EA293CEC6D77A3 /* PrivacyShield.swift */; };
 		D22F9705B860D99764FF7878 /* JeepAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC292DDCA7E7D70A81063E35 /* JeepAPI.swift */; };
-		D2827529CD8CD363D6E22E2E /* .ScreenshotTests.swift.off in Resources */ = {isa = PBXBuildFile; fileRef = 0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */; };
 		D6DBED04537CE04DAEEFE060 /* JeepLockScreenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB46E3A9DE84608E5D125699 /* JeepLockScreenWidget.swift */; };
 		D70FA377B577C5DAB51F499E /* ChecklistUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408DCEC380CC1CEC41E57B88 /* ChecklistUITests.swift */; };
 		D7F24E6FC27A92BEB0F8C7AB /* TheftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478DADC8AA36CF21BCCCC36B /* TheftModels.swift */; };
@@ -64,6 +63,7 @@
 		EDA59DB3E76C68D681827989 /* AuthGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC7B8AAD98E817D77D9000D /* AuthGate.swift */; };
 		EFD553D552C4B3F217FD60D5 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 374D9DC5F7952C05E78834E8 /* LaunchScreen.storyboard */; };
 		F147933C969BD6EFE5EDE088 /* ConnectedCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F5777BD0721784244BD74E1 /* ConnectedCards.swift */; };
+		F2A0C9593A3E8B97C0E6A7B1 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E1F3AF0BA6AD43235B0B48 /* ScreenshotTests.swift */; };
 		F4BB2977D8F8D34123C3802F /* JeepNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FB47DF8ADE83B3AB1A01D9 /* JeepNotifier.swift */; };
 		FFDB22F232E589A8641ED953 /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF58041C27F4E7B321FE948 /* DemoMode.swift */; };
 /* End PBXBuildFile section */
@@ -101,7 +101,6 @@
 
 /* Begin PBXFileReference section */
 		0B7879B1CDA7D395170C8674 /* LoginGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginGate.swift; sourceTree = "<group>"; };
-		0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */ = {isa = PBXFileReference; path = .ScreenshotTests.swift.off; sourceTree = "<group>"; };
 		0EC67A4E26B122F0CF154938 /* JeepControlsWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepControlsWidgetBundle.swift; sourceTree = "<group>"; };
 		18F3DE9C763FAFB5EA98BEC1 /* EcoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EcoModels.swift; sourceTree = "<group>"; };
 		1CDBD62BB0BCB124B6C66D35 /* JeepControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepControlIntent.swift; sourceTree = "<group>"; };
@@ -124,6 +123,7 @@
 		6F5777BD0721784244BD74E1 /* ConnectedCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedCards.swift; sourceTree = "<group>"; };
 		755889338318F73578ABE416 /* AutoTripDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTripDetector.swift; sourceTree = "<group>"; };
 		7F57D7B814B8F051DF7B74D5 /* TheftGuardCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheftGuardCard.swift; sourceTree = "<group>"; };
+		83E1F3AF0BA6AD43235B0B48 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		84EF4DEA054B579A32FC60D8 /* SigV4.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigV4.swift; sourceTree = "<group>"; };
 		8576070DF1C25DC4C61F4235 /* GarageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageView.swift; sourceTree = "<group>"; };
 		8C773A13D5D21335B648DB56 /* PinEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinEntrySheet.swift; sourceTree = "<group>"; };
@@ -228,10 +228,10 @@
 		3488B51BDAFE91906D6B4039 /* JeepControlsUITests */ = {
 			isa = PBXGroup;
 			children = (
-				0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */,
 				408DCEC380CC1CEC41E57B88 /* ChecklistUITests.swift */,
 				23C48DECE67EDB7F749A2F64 /* DemoWalkthrough.swift */,
 				3BA61D461E23FB36D1538CB0 /* GarageUITests.swift */,
+				83E1F3AF0BA6AD43235B0B48 /* ScreenshotTests.swift */,
 				937B4D952A88BC4D5DC89034 /* SnapshotHelper.swift */,
 			);
 			path = JeepControlsUITests;
@@ -293,7 +293,6 @@
 			buildConfigurationList = 7DB14B7BCA0F1797E2DEE6E4 /* Build configuration list for PBXNativeTarget "JeepControlsUITests" */;
 			buildPhases = (
 				3F2CD2AD088C9B05EE6F02B2 /* Sources */,
-				B153AD85563BECB46B940A4D /* Resources */,
 			);
 			buildRules = (
 			);
@@ -372,14 +371,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B153AD85563BECB46B940A4D /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				D2827529CD8CD363D6E22E2E /* .ScreenshotTests.swift.off in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -390,6 +381,7 @@
 				D70FA377B577C5DAB51F499E /* ChecklistUITests.swift in Sources */,
 				42069C3BB697E671B7B7F4E6 /* DemoWalkthrough.swift in Sources */,
 				41EF552E54B54DCC88E6684C /* GarageUITests.swift in Sources */,
+				F2A0C9593A3E8B97C0E6A7B1 /* ScreenshotTests.swift in Sources */,
 				BE1CDDC5E4B4F981AF9359DC /* SnapshotHelper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
