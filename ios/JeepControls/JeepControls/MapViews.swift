@@ -383,6 +383,7 @@ enum AddressResolver {
     /// Returns a two-line street address, or a graceful fallback.
     static func resolve(lat: Double, lon: Double) async -> String {
         let geocoder = CLGeocoder()
+        defer { geocoder.cancelGeocode() }
         do {
             let marks = try await geocoder.reverseGeocodeLocation(
                 CLLocation(latitude: lat, longitude: lon))

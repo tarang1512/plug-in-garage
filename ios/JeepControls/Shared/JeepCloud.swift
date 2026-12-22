@@ -574,7 +574,9 @@ actor JeepCloud {
 
         // The vehicle reports range only sometimes. Keep the last real reading
         // per VIN and surface it explicitly as last-known, never as live.
+        // FIXED: Clean up old VIN cache keys to prevent unbounded growth.
         let cacheKey = "rangeCache.\(vin)"
+        cleanupOldRangeCaches(currentVin: vin)
         if let live = payload["range"] as? [String: Any], let km = live["total_km"] as? Double, km > 0 {
             UserDefaults.standard.set(["total_km": km,
                                        "ev_km": live["ev_km"] ?? 0,
@@ -628,6 +630,22 @@ actor JeepCloud {
         } catch {
             await JeepAPILogger.shared.log("dashboard decode error: \(error)")
             throw JeepCloudError.decoding(String(String(describing: error).prefix(140)))
+        }
+    }
+
+    // MARK: - Cache cleanup
+    
+    /// Remove stale VIN range cache entries older than 30 days to prevent
+    /// unbounded UserDefaults growth when switching vehicles.
+    private func cleanupOldRangeCaches(currentVin: String) {
+        let prefix = "rangeCache."
+        let cutoff = Date().addingTimeInterval(-30 * 86400).timeIntervalSince1970
+        for key in UserDefaults.standard.dictionaryRepresentation().keys {
+            guard key.hasPrefix(prefix), key != "\(prefix)\(currentVin)" else { continue }
+            if let dict = UserDefaults.standard.dictionary(forKey: key),
+               let at = dict["at"] as? Double, at < cutoff {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
         }
     }
 

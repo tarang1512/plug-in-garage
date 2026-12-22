@@ -152,8 +152,10 @@ actor JeepAuth {
     /// Sets the Gigya session cookies (gmid/ucid). Without this, accounts.login
     /// fails with errorCode 400006 "Invalid parameter value".
     private func bootstrap() async throws {
-        let url = URL(string: "\(JeepBrand.loginBase)/accounts.webSdkBootstrap"
-            + "?apiKey=\(JeepBrand.gigyaKey)&sdk=js_latest&sdkBuild=12234&format=json")!
+        guard let url = URL(string: "\(JeepBrand.loginBase)/accounts.webSdkBootstrap"
+            + "?apiKey=\(JeepBrand.gigyaKey)&sdk=js_latest&sdkBuild=12234&format=json") else {
+            throw JeepAuthError.badResponse("accounts.webSdkBootstrap")
+        }
         var req = URLRequest(url: url)
         req.httpMethod = "GET"
         req.setValue(JeepBrand.userAgent, forHTTPHeaderField: "User-Agent")
@@ -345,7 +347,10 @@ enum Keychain {
         add[kSecValueData as String] = data
         // Device-bound: excluded from iTunes/iCloud backups and unreadable while locked.
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(add as CFDictionary, nil)
+        let status = SecItemAdd(add as CFDictionary, nil)
+        guard status == errSecSuccess else {
+            throw JeepAuthError.login("Keychain save failed (status: \(status))")
+        }
     }
 
     static func load() -> JeepSession? {

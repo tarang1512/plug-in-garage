@@ -137,6 +137,14 @@ final class AutoTripDetector: NSObject, ObservableObject {
         location.desiredAccuracy = kCLLocationAccuracyHundredMeters
         observeAudioRoute()
     }
+    
+    deinit {
+        endTimer?.invalidate()
+        endTimer = nil
+        motion.stopActivityUpdates()
+        location.stopMonitoringSignificantLocationChanges()
+        NotificationCenter.default.removeObserver(self)
+    }
 
     // MARK: Lifecycle
 

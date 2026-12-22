@@ -497,6 +497,7 @@ struct BuildingHistoryCard: View {
             .frame(maxWidth: .infinity)
         }
         .onAppear { animate = true }
+        .onDisappear { animate = false }  // FIXED: Stop animation when off-screen
     }
 }
 
