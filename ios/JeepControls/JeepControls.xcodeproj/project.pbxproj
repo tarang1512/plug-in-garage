@@ -56,6 +56,7 @@
 		D22F9705B860D99764FF7878 /* JeepAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC292DDCA7E7D70A81063E35 /* JeepAPI.swift */; };
 		D2827529CD8CD363D6E22E2E /* .ScreenshotTests.swift.off in Resources */ = {isa = PBXBuildFile; fileRef = 0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */; };
 		D6DBED04537CE04DAEEFE060 /* JeepLockScreenWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB46E3A9DE84608E5D125699 /* JeepLockScreenWidget.swift */; };
+		D70FA377B577C5DAB51F499E /* ChecklistUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408DCEC380CC1CEC41E57B88 /* ChecklistUITests.swift */; };
 		D7F24E6FC27A92BEB0F8C7AB /* TheftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478DADC8AA36CF21BCCCC36B /* TheftModels.swift */; };
 		DAF2FE8593041CF4E719CF81 /* AutoTripDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 755889338318F73578ABE416 /* AutoTripDetector.swift */; };
 		E41FCF543C6388D8683CECC3 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5960ABE3B378DD2B53AF3411 /* LoginView.swift */; };
@@ -112,6 +113,7 @@
 		32FB47DF8ADE83B3AB1A01D9 /* JeepNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepNotifier.swift; sourceTree = "<group>"; };
 		3BA61D461E23FB36D1538CB0 /* GarageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageUITests.swift; sourceTree = "<group>"; };
 		3E99C8B4621BFA13597EC037 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		408DCEC380CC1CEC41E57B88 /* ChecklistUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistUITests.swift; sourceTree = "<group>"; };
 		41575777A76CDA4948E22EA2 /* JeepAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepAuth.swift; sourceTree = "<group>"; };
 		478DADC8AA36CF21BCCCC36B /* TheftModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheftModels.swift; sourceTree = "<group>"; };
 		4C0400479372DED947D20AF3 /* InsightsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsViews.swift; sourceTree = "<group>"; };
@@ -227,6 +229,7 @@
 			isa = PBXGroup;
 			children = (
 				0BBF6076F005466E5F0C3173 /* .ScreenshotTests.swift.off */,
+				408DCEC380CC1CEC41E57B88 /* ChecklistUITests.swift */,
 				23C48DECE67EDB7F749A2F64 /* DemoWalkthrough.swift */,
 				3BA61D461E23FB36D1538CB0 /* GarageUITests.swift */,
 				937B4D952A88BC4D5DC89034 /* SnapshotHelper.swift */,
@@ -384,6 +387,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D70FA377B577C5DAB51F499E /* ChecklistUITests.swift in Sources */,
 				42069C3BB697E671B7B7F4E6 /* DemoWalkthrough.swift in Sources */,
 				41EF552E54B54DCC88E6684C /* GarageUITests.swift in Sources */,
 				BE1CDDC5E4B4F981AF9359DC /* SnapshotHelper.swift in Sources */,
