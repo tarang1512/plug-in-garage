@@ -148,6 +148,7 @@ struct ContentView: View {
             Text("This will send a command to the vehicle.")
         }
         .preferredColorScheme(.dark)
+        .task { await keepSessionFresh() }
         .task {
             await refresh()
             withAnimation(Theme.springBouncy.delay(0.05)) { appeared = true }
@@ -604,6 +605,22 @@ struct ContentView: View {
     @State private var lastCommandAt: Date = .distantPast
     /// Public builds: sign-out / data deletion confirmation (App Store 5.1.1(v)).
     @State private var confirmDelete = false
+
+    /// Cognito hands out credentials that last about an hour. Renew them well
+    /// before they lapse using the stored identity token, so a long-running app
+    /// never drops into the signed-out state or shows empty cards. No password
+    /// and no re-login are involved: this re-mints the same session.
+    private func keepSessionFresh() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 45 * 60 * 1_000_000_000)
+            guard LoginGate.required, let stale = JeepAuth.storedAnySession() else { continue }
+            if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
+                await JeepAPILogger.shared.log("session kept fresh (expires \(renewed.credentials.expiration))")
+            } else {
+                await JeepAPILogger.shared.log("session renewal failed — sign-in required")
+            }
+        }
+    }
 
     private func refresh() async {
         isLoading = true
