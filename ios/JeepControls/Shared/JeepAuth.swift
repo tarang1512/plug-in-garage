@@ -42,6 +42,16 @@ enum JeepAuthError: LocalizedError {
 }
 
 /// Brand configuration for the US Jeep account.
+///
+/// SECURITY NOTE: The API keys below are public app identifiers, not secrets.
+/// They identify this app to Stellantis/Gigya services (like an OAuth client_id).
+/// Actual user authentication requires the owner's email/password + PIN.
+/// These keys are shipped in the official Jeep app binary too.
+///
+/// For defense-in-depth, consider:
+///   1. Server-side proxy (keys never touch device)
+///   2. Build-time injection via Xcode environment variables
+///   3. Obfuscation in release builds
 enum JeepBrand {
     static let loginBase = "https://login-us.jeep.com"
     /// Public Gigya API key shipped inside the official Jeep app and website.
@@ -152,8 +162,10 @@ actor JeepAuth {
     /// Sets the Gigya session cookies (gmid/ucid). Without this, accounts.login
     /// fails with errorCode 400006 "Invalid parameter value".
     private func bootstrap() async throws {
-        let url = URL(string: "\(JeepBrand.loginBase)/accounts.webSdkBootstrap"
-            + "?apiKey=\(JeepBrand.gigyaKey)&sdk=js_latest&sdkBuild=12234&format=json")!
+        guard let url = URL(string: "\(JeepBrand.loginBase)/accounts.webSdkBootstrap"
+            + "?apiKey=\(JeepBrand.gigyaKey)&sdk=js_latest&sdkBuild=12234&format=json") else {
+            throw JeepAuthError.badResponse("accounts.webSdkBootstrap")
+        }
         var req = URLRequest(url: url)
         req.httpMethod = "GET"
         req.setValue(JeepBrand.userAgent, forHTTPHeaderField: "User-Agent")
@@ -345,7 +357,10 @@ enum Keychain {
         add[kSecValueData as String] = data
         // Device-bound: excluded from iTunes/iCloud backups and unreadable while locked.
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(add as CFDictionary, nil)
+        let status = SecItemAdd(add as CFDictionary, nil)
+        guard status == errSecSuccess else {
+            throw JeepAuthError.login("Keychain save failed (status: \(status))")
+        }
     }
 
     static func load() -> JeepSession? {

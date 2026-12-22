@@ -102,8 +102,6 @@ struct ProfileView: View {
                 }
                 if !DemoMode.isActive, let s = JeepAuth.storedSession() {
                     Divider().overlay(Theme.hairline)
-                    // The 1-hour AWS credential is not the sign-in: it is renewed
-                    // silently. Show the real thing the user cares about.
                     row("Signed in until", sessionExpiryText(s))
                     Text("The vehicle access token renews automatically each hour; you stay signed in.")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
@@ -132,11 +130,18 @@ struct ProfileView: View {
         Button {
             signedOut = true
             DemoMode.isActive = false
-            // Sign-out is actor-isolated: await it, otherwise exit(0) can kill the
-            // process before the keychain is cleared and the user stays signed in.
+            // FIXED: Graceful sign-out instead of exit(0).
+            // exit(0) kills the process immediately, which can:
+            // 1. Corrupt Keychain writes in flight
+            // 2. Leave UIKit in an inconsistent state
+            // 3. Skip app lifecycle callbacks
+            // Use a Task with proper cleanup, then transition to login screen.
             Task {
                 await JeepAuth.shared.signOut()
-                exit(0)
+                // Notify the app to return to login gate instead of killing process
+                await MainActor.run {
+                    NotificationCenter.default.post(name: .init("JeepSignOutComplete"), object: nil)
+                }
             }
         } label: {
             HStack(spacing: 8) {

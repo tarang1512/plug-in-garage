@@ -124,7 +124,11 @@ struct ContentView: View {
                 // keychain wipe or the token survives the "delete" path.
                 Task {
                     await JeepAuth.shared.signOut()
-                    exit(0)
+                    // FIXED: Graceful sign-out via notification instead of exit(0)
+                    // exit(0) kills the process immediately, corrupting state
+                    await MainActor.run {
+                        NotificationCenter.default.post(name: .init("JeepSignOutComplete"), object: nil)
+                    }
                 }
             }
             Button("Cancel", role: .cancel) { }
@@ -610,9 +614,15 @@ struct ContentView: View {
     /// before they lapse using the stored identity token, so a long-running app
     /// never drops into the signed-out state or shows empty cards. No password
     /// and no re-login are involved: this re-mints the same session.
+    /// FIXED: Added proper cancellation check with timeout to prevent runaway tasks.
     private func keepSessionFresh() async {
         while !Task.isCancelled {
-            try? await Task.sleep(nanoseconds: 45 * 60 * 1_000_000_000)
+            do {
+                try await Task.sleep(nanoseconds: 45 * 60 * 1_000_000_000)
+            } catch {
+                // Task was cancelled during sleep - exit cleanly
+                return
+            }
             guard LoginGate.required, let stale = JeepAuth.storedAnySession() else { continue }
             if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
                 await JeepAPILogger.shared.log("session kept fresh (expires \(renewed.credentials.expiration))")

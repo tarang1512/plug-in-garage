@@ -31,10 +31,20 @@ actor JeepAPILogger {
 
     /// Append-only side channel used by the endpoint probe, because the main log
     /// is cleared on every refresh.
+    /// Maximum probe file size (1 MB) before rotation.
+    private static let maxProbeBytes = 1_048_576
+
     func probe(_ message: String) {
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let url = dir.appendingPathComponent("probe.txt")
         let line = "\(Date().timeIntervalSince1970) \(message)\n"
+        
+        // Rotate if file exceeds max size
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let size = attrs[.size] as? Int, size > Self.maxProbeBytes {
+            try? FileManager.default.removeItem(at: url)
+        }
+        
         if let handle = try? FileHandle(forWritingTo: url) {
             handle.seekToEndOfFile()
             handle.write(Data(line.utf8))
