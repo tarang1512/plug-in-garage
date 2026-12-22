@@ -117,9 +117,9 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 12) {
                 sectionTitle("About")
                 linkRow("Privacy Policy", "hand.raised.fill",
-                        URL(string: "https://tarang15121996.github.io/plug-in-garage/privacy.html"))
+                        URL(string: "https://tarang1512.github.io/plug-in-garage/privacy.html"))
                 linkRow("Support", "questionmark.circle.fill",
-                        URL(string: "https://tarang15121996.github.io/plug-in-garage/support.html"))
+                        URL(string: "https://tarang1512.github.io/plug-in-garage/support.html"))
                 Divider().overlay(Theme.hairline)
                 row("Version", appVersion)
             }
