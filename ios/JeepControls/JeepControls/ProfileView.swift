@@ -102,7 +102,13 @@ struct ProfileView: View {
                 }
                 if !DemoMode.isActive, let s = JeepAuth.storedSession() {
                     Divider().overlay(Theme.hairline)
-                    row("Credentials expire", expiryText(s.credentials.expiration))
+                    // The 1-hour AWS credential is not the sign-in: it is renewed
+                    // silently. Show the real thing the user cares about.
+                    row("Signed in until", sessionExpiryText(s))
+                    Text("The vehicle access token renews automatically each hour; you stay signed in.")
+                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                        .foregroundStyle(Theme.textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -212,6 +218,18 @@ struct ProfileView: View {
         if s < 3600 { return String(format: "%.0fm ago", s / 60) }
         if s < 86400 { return String(format: "%.0fh ago", s / 3600) }
         return String(format: "%.0fd ago", s / 86400)
+    }
+
+    /// How long the stored sign-in lasts, not the hourly token.
+    private func sessionExpiryText(_ s: JeepSession) -> String {
+        if let life = s.sessionLifetime, life > 0 {
+            if life >= 172_800 {
+                let days = Int((life / 86_400).rounded())
+                return "\(days) days"
+            }
+            return expiryText(s.savedAt.addingTimeInterval(life))
+        }
+        return "until you sign out"
     }
 
     private func expiryText(_ d: Date) -> String {
