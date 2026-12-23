@@ -31,6 +31,11 @@ struct HealthItem: Identifiable, Sendable {
 
 // MARK: - Fetcher
 
+enum ReportError: LocalizedError {
+    case noSession
+    var errorDescription: String? { "Sign in again to load this report." }
+}
+
 enum VehicleReports {
     /// The cloud actor hands back raw bytes: dictionaries are not Sendable.
     static func fetch(_ path: String, _ session: JeepSession) async throws -> [String: Any] {
@@ -38,9 +43,21 @@ enum VehicleReports {
         return (try? JSONSerialization.jsonObject(with: raw) as? [String: Any]) ?? [:]
     }
 
-    static func recalls() async -> [VehicleRecall] {
+    /// Reports run in the background of a tab switch, when the hourly Cognito
+    /// credentials may already have lapsed. Without renewing first every report
+    /// silently returned empty, and the UI read that as "nothing on record" —
+    /// a false claim rather than a load failure.
+    static func activeSession() async -> JeepSession? {
+        if let fresh = JeepAuth.storedSession() { return fresh }
+        guard let stale = JeepAuth.storedAnySession(),
+              let renewed = await JeepAuth.shared.refreshIfPossible(stale) else { return nil }
+        return renewed
+    }
+
+    static func recalls() async throws -> [VehicleRecall] {
         if DemoMode.isActive { return demoRecalls }
-        guard LoginGate.required, let s = JeepAuth.storedSession() else { return [] }
+        guard LoginGate.required else { return [] }
+        guard let s = await activeSession() else { throw ReportError.noSession }
         do {
             let vins = try await JeepCloud.shared.vehicles(s)
             guard let vin = vins.first else { return [] }
@@ -61,13 +78,14 @@ enum VehicleReports {
             }
         } catch {
             await JeepAPILogger.shared.log("recalls error: \(error.localizedDescription)")
-            return []
+            throw error
         }
     }
 
-    static func serviceHistory() async -> [ServiceVisit] {
+    static func serviceHistory() async throws -> [ServiceVisit] {
         if DemoMode.isActive { return [] }
-        guard LoginGate.required, let s = JeepAuth.storedSession() else { return [] }
+        guard LoginGate.required else { return [] }
+        guard let s = await activeSession() else { throw ReportError.noSession }
         do {
             let vins = try await JeepCloud.shared.vehicles(s)
             guard let vin = vins.first else { return [] }
@@ -85,15 +103,16 @@ enum VehicleReports {
             }
         } catch {
             await JeepAPILogger.shared.log("service history error: \(error.localizedDescription)")
-            return []
+            throw error
         }
     }
 
     /// Vehicle health report, flattened to the warnings that matter. Values of
     /// "null" or 0 mean the lamp is off, so only non-zero states are listed.
-    static func health() async -> (odometer: String?, warnings: [HealthItem]) {
+    static func health() async throws -> (odometer: String?, warnings: [HealthItem]) {
         if DemoMode.isActive { return (nil, []) }
-        guard LoginGate.required, let s = JeepAuth.storedSession() else { return (nil, []) }
+        guard LoginGate.required else { return (nil, []) }
+        guard let s = await activeSession() else { throw ReportError.noSession }
         do {
             let vins = try await JeepCloud.shared.vehicles(s)
             guard let vin = vins.first else { return (nil, []) }
@@ -118,6 +137,7 @@ enum VehicleReports {
             return (odo, warnings)
         } catch {
             await JeepAPILogger.shared.log("vhr error: \(error.localizedDescription)")
+            throw error
             return (nil, [])
         }
     }
@@ -156,6 +176,7 @@ enum VehicleReports {
 
 struct RecallsCard: View {
     let recalls: [VehicleRecall]
+    var failed: Bool = false
     @State private var expanded: String?
 
     var body: some View {
@@ -212,7 +233,9 @@ struct RecallsCard: View {
                         if r.id != recalls.last?.id { Divider().overlay(Theme.hairline) }
                     }
                     if recalls.isEmpty {
-                        Text("No recalls on record for this vehicle.")
+                        Text(failed
+                             ? "Couldn't load recalls. Check your connection and reopen this tab."
+                             : "No recalls on record for this vehicle.")
                             .font(.system(size: 10, weight: .medium, design: .rounded))
                             .foregroundStyle(Theme.textTertiary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,6 +249,7 @@ struct RecallsCard: View {
 
 struct ServiceHistoryCard: View {
     let visits: [ServiceVisit]
+    var failed: Bool = false
 
     var body: some View {
         CardSurface(padding: 16) {
@@ -260,7 +284,9 @@ struct ServiceHistoryCard: View {
                         if v.id != visits.prefix(5).last?.id { Divider().overlay(Theme.hairline) }
                     }
                     if visits.isEmpty {
-                        Text("No service records returned for this vehicle.")
+                        Text(failed
+                                 ? "Couldn't load service history. Check your connection and reopen this tab."
+                                 : "No service records returned for this vehicle.")
                             .font(.system(size: 10, weight: .medium, design: .rounded))
                             .foregroundStyle(Theme.textTertiary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -280,6 +306,7 @@ struct ServiceHistoryCard: View {
 struct HealthCard: View {
     let odometer: String?
     let warnings: [HealthItem]
+    var failed: Bool = false
 
     var body: some View {
         CardSurface(padding: 16) {
@@ -320,7 +347,9 @@ struct HealthCard: View {
                     }
                 }
                 if warnings.isEmpty {
-                    Text("All monitored systems report normal.")
+                    Text(failed
+                         ? "Couldn't load the health report. Check your connection and reopen this tab."
+                         : "All monitored systems report normal.")
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .foregroundStyle(Theme.textTertiary)
                 }
@@ -334,28 +363,30 @@ struct HealthCard: View {
 /// Recalls and service history, loaded once per appearance.
 struct PlanReportsSection: View {
     @State private var recalls: [VehicleRecall] = []
+    @State private var failed = false
     @State private var loaded = false
 
     var body: some View {
-        RecallsCard(recalls: recalls)
+        RecallsCard(recalls: recalls, failed: failed)
             .task {
                 guard !loaded else { return }
                 loaded = true
-                recalls = await VehicleReports.recalls()
+                do { recalls = try await VehicleReports.recalls() } catch { failed = true }
             }
     }
 }
 
 struct ServiceHistorySection: View {
     @State private var visits: [ServiceVisit] = []
+    @State private var failed = false
     @State private var loaded = false
 
     var body: some View {
-        ServiceHistoryCard(visits: visits)
+        ServiceHistoryCard(visits: visits, failed: failed)
             .task {
                 guard !loaded else { return }
                 loaded = true
-                visits = await VehicleReports.serviceHistory()
+                do { visits = try await VehicleReports.serviceHistory() } catch { failed = true }
             }
     }
 }
@@ -363,16 +394,19 @@ struct ServiceHistorySection: View {
 struct HealthSection: View {
     @State private var odometer: String?
     @State private var warnings: [HealthItem] = []
+    @State private var failed = false
     @State private var loaded = false
 
     var body: some View {
-        HealthCard(odometer: odometer, warnings: warnings)
+        HealthCard(odometer: odometer, warnings: warnings, failed: failed)
             .task {
                 guard !loaded else { return }
                 loaded = true
-                let result = await VehicleReports.health()
-                odometer = result.odometer
-                warnings = result.warnings
+                do {
+                    let result = try await VehicleReports.health()
+                    odometer = result.odometer
+                    warnings = result.warnings
+                } catch { failed = true }
             }
     }
 }
