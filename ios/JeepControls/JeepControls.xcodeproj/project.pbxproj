@@ -11,7 +11,6 @@
 		00820E9CDBB3CA6E4110687B /* BiometricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9050BE2933264055B0C3AEFB /* BiometricGate.swift */; };
 		043B909B1F537AE3826B35F1 /* SigV4.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84EF4DEA054B579A32FC60D8 /* SigV4.swift */; };
 		07F6CC1A399FBE652555AB24 /* JeepControlsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B708E4CE1825D8D6BF9EAC1D /* JeepControlsApp.swift */; };
-		09819B00A0E625A2340E7C13 /* DocumentVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6964466A6957B2AAB0493C /* DocumentVault.swift */; };
 		0D665FC6940FBD547A557616 /* EcoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F3DE9C763FAFB5EA98BEC1 /* EcoModels.swift */; };
 		0F1E746E6AAFC199B2EA7284 /* EcoCoachingCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52145C81D7300F9EDBF0456 /* EcoCoachingCard.swift */; };
 		18C95934105194E2011DF5AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2FEEE02F73F4C61EE6D43D16 /* Assets.xcassets */; };
@@ -149,7 +148,6 @@
 		CC292DDCA7E7D70A81063E35 /* JeepAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepAPI.swift; sourceTree = "<group>"; };
 		CFE98FE755EA293CEC6D77A3 /* PrivacyShield.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyShield.swift; sourceTree = "<group>"; };
 		DB5EEF0C611809391AE38E76 /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
-		DB6964466A6957B2AAB0493C /* DocumentVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentVault.swift; sourceTree = "<group>"; };
 		DDF58041C27F4E7B321FE948 /* DemoMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoMode.swift; sourceTree = "<group>"; };
 		DF5153DA5600D111AD8D785F /* MapViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapViews.swift; sourceTree = "<group>"; };
 		E5FB074B29EA3C7A6B32B91D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -170,7 +168,6 @@
 				9050BE2933264055B0C3AEFB /* BiometricGate.swift */,
 				EBF1827F49142486F1778FBF /* ConfirmMode.swift */,
 				6F5777BD0721784244BD74E1 /* ConnectedCards.swift */,
-				DB6964466A6957B2AAB0493C /* DocumentVault.swift */,
 				B52145C81D7300F9EDBF0456 /* EcoCoachingCard.swift */,
 				F42F7EDB2BB2B888CB03F33D /* ExpenseLog.swift */,
 				8576070DF1C25DC4C61F4235 /* GarageView.swift */,
@@ -409,7 +406,6 @@
 				1E9E7E18CB5E4AC4CFDCAB54 /* ConfirmMode.swift in Sources */,
 				F147933C969BD6EFE5EDE088 /* ConnectedCards.swift in Sources */,
 				FFDB22F232E589A8641ED953 /* DemoMode.swift in Sources */,
-				09819B00A0E625A2340E7C13 /* DocumentVault.swift in Sources */,
 				0F1E746E6AAFC199B2EA7284 /* EcoCoachingCard.swift in Sources */,
 				0D665FC6940FBD547A557616 /* EcoModels.swift in Sources */,
 				381B2E62D1A6A01604A89B64 /* ExpenseLog.swift in Sources */,
