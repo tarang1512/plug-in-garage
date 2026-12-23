@@ -346,8 +346,23 @@ struct JeepDashboard: Codable, Sendable {
     let insights: JeepInsights?
 
     var isLocked: Bool? {
-        guard let raw = lock.locked?.lowercased() else { return nil }
-        return raw.contains("locked") && !raw.contains("unlocked")
+        // The cloud reports this as a word, a boolean-ish string or a number
+        // depending on the endpoint. Returning false for anything unrecognised
+        // made an unknown state masquerade as "Unlocked", which is the one
+        // thing a remote-lock app must never guess at.
+        guard let raw = lock.locked?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !raw.isEmpty else { return nil }
+        if raw == "unlocked" || raw == "unlock" || raw == "false" || raw == "0" || raw == "no" {
+            return false
+        }
+        if raw == "locked" || raw == "lock" || raw == "true" || raw == "1" || raw == "yes" {
+            return true
+        }
+        // Fall back to substring matching only for verbose values like
+        // "DOORS_LOCKED" or "vehicle unlocked".
+        if raw.contains("unlocked") { return false }
+        if raw.contains("locked") { return true }
+        return nil
     }
 
     /// Honest engine state: true only when the real ignition is ON.
