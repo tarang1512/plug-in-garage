@@ -113,7 +113,7 @@ struct PlanTabView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
                 if let t = dash?.tires, (t.fl != nil || t.fr != nil || t.rl != nil || t.rr != nil) {
-                    TirePressureCard(tires: t)
+                    TyreDiagramCard(tires: t)
                 }
                 if let m = dash?.insights?.maintenance {
                     MaintenanceCard(maintenance: m)
