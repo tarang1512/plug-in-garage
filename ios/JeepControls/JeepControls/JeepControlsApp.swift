@@ -469,7 +469,7 @@ struct ContentView: View {
                 if dash?.isLocked == nil, let at = localLockAt {
                     // Say where the lock state came from: the car itself did not
                     // report it, so this is the last command the cloud confirmed.
-                    Text("Lock state from your command \(LastKnownLock.ageText(at))")
+                    Text("Lock state from your command \(LastKnownLock.ageText(at)) · may differ if you used your key")
                         .font(.system(size: 10.5, weight: .medium, design: .rounded))
                         .foregroundStyle(Theme.textTertiary)
                 }
