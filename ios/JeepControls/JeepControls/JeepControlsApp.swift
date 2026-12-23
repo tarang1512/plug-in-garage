@@ -70,6 +70,8 @@ struct ContentView: View {
     /// vehicle look offline when its data is current.
     @State private var commandError: String?
     @State private var showPinPrompt = false
+    /// Non-nil while a vehicle command is in flight — drives the progress overlay.
+    @State private var busyAction: JeepAction?
     @State private var pinAction: JeepAction?
     @State private var address: String = ""
     /// Last range reading persisted to the App Group. Shown as a fallback when
@@ -113,7 +115,13 @@ struct ContentView: View {
                 .allowsHitTesting(false)
             }
         }
+        .overlay {
+            if let action = busyAction {
+                CommandProgressOverlay(action: action)
+            }
+        }
         .animation(Theme.smooth, value: banner)
+        .animation(Theme.springSnappy, value: busyAction)
         .confirmationDialog(
             DemoMode.isActive ? "Leave sample data?" : "Delete my data?",
             isPresented: $confirmDelete,
@@ -387,12 +395,18 @@ struct ContentView: View {
     private var vehicleTab: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
+                TripRecordingBanner()
                 heroImage
                 if let gas = dash?.insights?.gasTrip, gas.flagged == true {
                     InlineAlert(icon: "fuelpump.fill", text: gas.message ?? "",
                                 tint: Theme.warning)
                 }
                 statusCard
+                FuelBarCard(percent: dash?.fuel.percent,
+                            rangeText: dash?.rangeText)
+                if let t = dash?.tires, (t.fl != nil || t.fr != nil || t.rl != nil || t.rr != nil) {
+                    TyreDiagramCard(tires: t)
+                }
                 metricsGrid
                 controlsGrid
                 refreshButton
@@ -445,6 +459,11 @@ struct ContentView: View {
                         text: dash?.evText ?? "—",
                         tint: Theme.accent)
                 }
+                // How old is this reading? The pills alone made a stale car
+                // look live, which is the one thing a remote-control app must
+                // never imply.
+                VehicleFreshnessLine(timestamp: dash?.timestamp,
+                                     cached: dash?.range.cachedAt != nil)
             }
         }
     }
@@ -772,6 +791,7 @@ struct ContentView: View {
             isLoading = false
             return
         }
+        withAnimation(Theme.springSnappy) { busyAction = action }
         do {
             let result = try await JeepAPI.shared.send(action: action)
 
@@ -811,6 +831,7 @@ struct ContentView: View {
             }
         } catch {
             Haptic.error()
+            withAnimation(Theme.smooth) { busyAction = nil }
             if error.localizedDescription.localizedCaseInsensitiveContains("pin") {
                 pinAction = action
                 showPinPrompt = true
@@ -824,6 +845,7 @@ struct ContentView: View {
             try? await Task.sleep(nanoseconds: 900_000_000)
             withAnimation(Theme.smooth) { flash = nil }
         }
+        withAnimation(Theme.smooth) { busyAction = nil }
         isLoading = false
     }
 }
