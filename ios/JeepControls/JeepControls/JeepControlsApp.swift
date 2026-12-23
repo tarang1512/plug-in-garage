@@ -404,9 +404,7 @@ struct ContentView: View {
                 statusCard
                 FuelBarCard(percent: dash?.fuel.percent,
                             rangeText: dash?.rangeText)
-                if let t = dash?.tires, (t.fl != nil || t.fr != nil || t.rl != nil || t.rr != nil) {
-                    TyreDiagramCard(tires: t)
-                }
+                // Tyre pressure lives on the Plan (service) tab, not here.
                 metricsGrid
                 controlsGrid
                 refreshButton
