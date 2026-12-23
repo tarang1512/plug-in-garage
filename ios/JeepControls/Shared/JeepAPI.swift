@@ -726,9 +726,16 @@ actor JeepAPI {
             let json = #"{"ok":true,"raw":{"suppressionStatus":"NOTSUPPRESSED","suppressionDuration":"","suppressionTimestamp":0}}"#
             return try TheftDecoding.status(from: Data(json.utf8))
         }
-        // Public builds talk straight to Stellantis; there is no backend
-        // /theft route, so report no data rather than a 401.
-        if LoginGate.required { return nil }
+        // Public builds have no backend /theft route, but Stellantis answers the
+        // endpoint directly (verified: suppressionStatus + suppressionDuration).
+        // Returning nil here made the Theft Guard card permanently empty.
+        if LoginGate.required, let session = JeepAuth.storedSession() {
+            let vins = try await JeepCloud.shared.vehicles(session)
+            guard let vin = vins.first else { return nil }
+            let data = try await JeepCloud.shared.data(
+                "/v1/accounts/\(session.uid)/vehicles/\(vin)/theft/status/", session: session)
+            return try JSONDecoder().decode(TheftStatus.self, from: data)
+        }
         return try TheftDecoding.status(from: try await request("theft"))
     }
 

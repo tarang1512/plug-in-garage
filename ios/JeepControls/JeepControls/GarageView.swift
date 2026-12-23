@@ -11,6 +11,7 @@ struct GarageView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                TheftGuardCard()
                 VehicleNotificationsCard()
                 AutoTripsCard()
                 DocumentVaultCard()
