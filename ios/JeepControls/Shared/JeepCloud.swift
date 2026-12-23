@@ -36,6 +36,31 @@ struct CloudUnitValue: Codable, Sendable {
     }
 }
 
+/// A value the gateway sometimes sends as a string and sometimes as a bool or
+/// number. Decoding must not throw for the whole payload just because the shape
+/// differs between model years.
+struct FlexibleText: Codable, Sendable {
+    let raw: String?
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if let s = try? c.decode(String.self) {
+            raw = s
+        } else if let b = try? c.decode(Bool.self) {
+            raw = b ? "LOCKED" : "UNLOCKED"
+        } else if let i = try? c.decode(Int.self) {
+            raw = String(i)
+        } else {
+            raw = nil
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(raw)
+    }
+}
+
 struct CloudStatus: Codable, Sendable {
     struct UnitValue: Codable, Sendable {
         let value: String?
@@ -95,6 +120,10 @@ struct CloudStatus: Codable, Sendable {
         let transmissiontemperature: String?
         let tripsInfo: Trips?
         let totalRangeADA: Double?
+        /// Door lock state as the vehicle reports it ("LOCKED"/"UNLOCKED").
+        /// The name comes from the FastAPI backend that used to serve this app
+        /// (main.py reads `vehicleInfo.doorLockStatus`), not from a guess.
+        let doorLockStatus: FlexibleText?
     }
     struct Battery: Codable, Sendable {
         let batteryVoltage: UnitValue?
@@ -247,11 +276,44 @@ actor JeepCloud {
 
     func status(_ s: JeepSession, vin: String, version: String = "v3") async throws -> CloudStatus {
         let data = try await get("/\(version)/accounts/\(s.uid)/vehicles/\(vin)/status/", credentials: s)
+        // The lock state is not in the typed model yet because its field name in
+        // this payload has never been confirmed. Log the key paths (names only,
+        // never values) so the real name can be read off a real vehicle instead
+        // of guessed.
+        await logKeyPathsOnce(data, label: "status")
         do {
             return try JSONDecoder().decode(CloudStatus.self, from: data)
         } catch {
             throw JeepCloudError.decoding(String(String(describing: error).prefix(120)))
         }
+    }
+
+    private var didLogPaths = false
+
+    private func logKeyPathsOnce(_ data: Data, label: String) async {
+        guard !didLogPaths else { return }
+        didLogPaths = true
+        await logKeyPaths(data, label: label)
+    }
+
+    /// Diagnostic: key paths of a JSON payload, capped, values never included.
+    private func logKeyPaths(_ data: Data, label: String) async {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+        var paths: [String] = []
+        func walk(_ value: Any, _ path: String, _ depth: Int) {
+            guard depth < 5, paths.count < 140 else { return }
+            if let dict = value as? [String: Any] {
+                for (k, child) in dict.sorted(by: { $0.key < $1.key }) {
+                    walk(child, path.isEmpty ? k : path + "." + k, depth + 1)
+                }
+            } else if let arr = value as? [Any], let first = arr.first {
+                walk(first, path + "[]", depth + 1)
+            } else {
+                paths.append(path)
+            }
+        }
+        walk(obj, "", 0)
+        await JeepAPILogger.shared.log("\(label) KEYPATHS " + paths.joined(separator: ","))
     }
 
     /// Vehicle attributes (nickname, model, colour, plate) as reported by the
@@ -414,6 +476,12 @@ actor JeepCloud {
         if let volts = info?.batteryInfo?.batteryVoltage?.number { battery["voltage"] = volts }
         if let status = st.evInfo?.battery?.chargingStatus { battery["charging"] = status }
         if !battery.isEmpty { payload["battery"] = battery }
+
+        // Lock state: this was never mapped, so the home pill could only ever
+        // render "unknown" in builds that talk to Stellantis directly.
+        if let raw = info?.doorLockStatus?.raw, !raw.isEmpty {
+            payload["lock"] = ["locked": raw]
+        }
 
         if let ignition = st.evInfo?.ignitionStatus {
             payload["engine"] = ["ignition": ignition, "status": ignition,
