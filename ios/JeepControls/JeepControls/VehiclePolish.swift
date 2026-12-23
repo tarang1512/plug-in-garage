@@ -90,24 +90,30 @@ struct TyreDiagramCard: View {
                         .background(Capsule().fill(statusColor.opacity(0.15)))
                 }
 
-                ZStack {
-                    carSilhouette
-                        .frame(width: 66, height: 108)
-
-                    VStack(spacing: 0) {
-                        HStack {
-                            corner("FL", tires?.fl, align: .leading)
-                            Spacer(minLength: 0)
-                            corner("FR", tires?.fr, align: .trailing)
-                        }
+                // The owner's own vehicle, photographed from above with the
+                // background removed, so each pressure sits next to the wheel it
+                // belongs to. The silhouette drawing was a stand-in for this.
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .trailing) {
+                        corner("FL", tires?.fl, align: .trailing)
                         Spacer(minLength: 0)
-                        HStack {
-                            corner("RL", tires?.rl, align: .leading)
-                            Spacer(minLength: 0)
-                            corner("RR", tires?.rr, align: .trailing)
-                        }
+                        corner("RL", tires?.rl, align: .trailing)
                     }
-                    .frame(height: 108)
+                    .frame(height: 168)
+
+                    Image("JeepTop")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 168)
+                        .shadow(color: .black.opacity(0.45), radius: 12, y: 8)
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading) {
+                        corner("FR", tires?.fr, align: .leading)
+                        Spacer(minLength: 0)
+                        corner("RR", tires?.rr, align: .leading)
+                    }
+                    .frame(height: 168)
                 }
                 .frame(maxWidth: .infinity)
 
@@ -120,27 +126,6 @@ struct TyreDiagramCard: View {
                 .font(.system(size: 9.5, weight: .regular, design: .rounded))
                 .foregroundStyle(Theme.textTertiary)
             }
-        }
-    }
-
-    private var carSilhouette: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(Theme.surfaceRaised)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .strokeBorder(Theme.hairline, lineWidth: 1)
-                )
-            VStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Theme.surfaceSunken)
-                    .frame(width: 40, height: 16)
-                Spacer(minLength: 0)
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Theme.surfaceSunken)
-                    .frame(width: 40, height: 13)
-            }
-            .padding(.vertical, 22)
         }
     }
 
