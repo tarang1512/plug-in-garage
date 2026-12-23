@@ -142,6 +142,7 @@ actor JeepAuth {
     func signOut() {
         Keychain.clear()
         PinStore.clear()
+        LastKnownLock.clear()
         // Signing out must not leave vehicle data behind: the diagnostics file
         // records VIN, coordinates and command results.
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]

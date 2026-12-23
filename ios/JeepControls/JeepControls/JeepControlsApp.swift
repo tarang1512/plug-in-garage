@@ -72,6 +72,10 @@ struct ContentView: View {
     @State private var showPinPrompt = false
     /// Non-nil while a vehicle command is in flight — drives the progress overlay.
     @State private var busyAction: JeepAction?
+    /// Lock state from a confirmed command, used when the vehicle reports none.
+    @State private var localLock: Bool? = LastKnownLock.current?.locked
+    /// When that command was confirmed, for the provenance line.
+    @State private var localLockAt: Date? = LastKnownLock.current?.at
     @State private var pinAction: JeepAction?
     @State private var address: String = ""
     /// Last range reading persisted to the App Group. Shown as a fallback when
@@ -439,15 +443,15 @@ struct ContentView: View {
                     // Unknown must not look "Unlocked": show a neutral icon and
                     // the word Unknown rather than implying a state.
                     statusPill(
-                        icon: dash?.isLocked == nil
+                        icon: resolvedLock == nil
                             ? "questionmark.circle"
-                            : (dash?.isLocked == true ? "lock.fill" : "lock.open.fill"),
-                        text: dash?.isLocked == nil
+                            : (resolvedLock == true ? "lock.fill" : "lock.open.fill"),
+                        text: resolvedLock == nil
                             ? "Lock —"
-                            : (dash?.isLocked == true ? "Locked" : "Unlocked"),
-                        tint: dash?.isLocked == nil
+                            : (resolvedLock == true ? "Locked" : "Unlocked"),
+                        tint: resolvedLock == nil
                             ? Theme.textTertiary
-                            : (dash?.isLocked == true ? Theme.success : Theme.warning))
+                            : (resolvedLock == true ? Theme.success : Theme.warning))
                     statusPill(
                         icon: "fanblades.fill",
                         text: dash?.engineRunning == true ? "Running" : "Off",
@@ -462,8 +466,21 @@ struct ContentView: View {
                 // never imply.
                 VehicleFreshnessLine(timestamp: dash?.timestamp,
                                      cached: dash?.range.cachedAt != nil)
+                if dash?.isLocked == nil, let at = localLockAt {
+                    // Say where the lock state came from: the car itself did not
+                    // report it, so this is the last command the cloud confirmed.
+                    Text("Lock state from your command \(LastKnownLock.ageText(at))")
+                        .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                        .foregroundStyle(Theme.textTertiary)
+                }
             }
         }
+    }
+
+    /// Vehicle-reported state when available, else the last confirmed command.
+    /// Never a guess: nil means unknown and renders as "Lock —".
+    private var resolvedLock: Bool? {
+        dash?.isLocked ?? localLock
     }
 
     private func statusPill(icon: String, text: String, tint: Color) -> some View {
@@ -796,6 +813,18 @@ struct ContentView: View {
             // Tell the user what the car actually did: in-app banner + iOS notification.
             JeepNotifier.commandResult(action: action, result: result)
             let ok = !result.isUnsupported && result.state != "failed"
+            // A confirmed lock/unlock is a fact about the car right now, and the
+            // vehicle does not report lock state on this endpoint. Reflect it
+            // immediately with the right symbol rather than waiting for a field
+            // that will never arrive.
+            if ok, action == .lock || action == .unlock {
+                let locked = (action == .lock)
+                withAnimation(Theme.springSnappy) {
+                    localLock = locked
+                    localLockAt = Date()
+                }
+                LastKnownLock.record(locked: locked)
+            }
             showBanner("\(action.title): \(result.outcomeText)", success: ok)
 
             // The backend now reports what the vehicle actually did.
