@@ -469,6 +469,14 @@ struct ContentView: View {
                 // never imply.
                 VehicleFreshnessLine(timestamp: dash?.timestamp,
                                      cached: dash?.range.cachedAt != nil)
+                if dash?.isLocked == nil, localLockAt == nil {
+                    // Verified on this VIN: v1/v2/v3 status carry no lock key,
+                    // remote/status returns {}, and DEEPREFRESH is refused
+                    // (403/400). Saying so beats a dash that looks like loading.
+                    Text("This vehicle doesn't report lock state")
+                        .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                        .foregroundStyle(Theme.textTertiary)
+                }
                 if dash?.isLocked == nil, let at = localLockAt {
                     // Say where the lock state came from: the car itself did not
                     // report it, so this is the last command the cloud confirmed.
@@ -647,6 +655,15 @@ struct ContentView: View {
             let token = try await JeepCloud.shared.pinAuth(session, pin: pin)
             let ok = await JeepCloud.shared.deepRefresh(session, vin: vin, pinAuth: token)
             await JeepAPILogger.shared.log("check car: \(ok ? "reported" : "no report")")
+            if !ok {
+                // Both attempts were refused for this vehicle. Say it instead of
+                // leaving the user to wonder whether the tap registered.
+                withAnimation(Theme.springSnappy) {
+                    commandError = "This vehicle doesn't allow a remote status refresh."
+                }
+                try? await Task.sleep(nanoseconds: 3_500_000_000)
+                withAnimation(Theme.smooth) { commandError = nil }
+            }
         } catch {
             await JeepAPILogger.shared.log("check car error: \(error.localizedDescription)")
         }
