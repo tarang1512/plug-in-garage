@@ -82,6 +82,31 @@ enum VehicleReports {
         }
     }
 
+    /// Full telemetry for the most recent completed drive. The list endpoint is
+    /// broken upstream (502 from Stellantis' proxy) but `/trips/last/` answers.
+    static func lastDrive() async -> LastDrive? {
+        if DemoMode.isActive {
+            // Sample drive so App Review and screenshots show the card populated.
+            return LastDrive(distanceMiles: 4.0, durationSeconds: 565, topSpeedMph: 69,
+                             averageSpeedMph: 26, electricPercent: 62, idleSeconds: 119,
+                             hardBraking: 1, hardAcceleration: 0, hardCornering: 0,
+                             startedAt: Date().addingTimeInterval(-5400),
+                             from: "1303 Centennial Ave, Piscataway",
+                             to: "722 Silverton Place, Piscataway")
+        }
+        guard LoginGate.required, let s = await activeSession() else { return nil }
+        do {
+            let vins = try await JeepCloud.shared.vehicles(s)
+            guard let vin = vins.first else { return nil }
+            let data = try await JeepCloud.shared.data(
+                "/v2/accounts/\(s.uid)/vehicles/\(vin)/tripreport/trips/last/", session: s)
+            return try LastDriveDecoding.from(data)
+        } catch {
+            await JeepAPILogger.shared.log("last drive error: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
     /// The vehicle's notification feed, newest first. Real events the cloud
     /// recorded (remote commands, deep refreshes, charging), previously unused.
     static func events() async throws -> [VehicleEvent] {

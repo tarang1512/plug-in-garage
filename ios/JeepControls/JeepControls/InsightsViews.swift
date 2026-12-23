@@ -632,7 +632,7 @@ private struct TripRow: View {
                 Text(String(format: "%.0f%% EV", evPct * 100))
                     .font(Theme.Text.label)
                     .foregroundStyle(Theme.success)
-                Text(String(format: "%.0f km", totalKm))
+                Text(String(format: "%.0f mi", totalKm * 0.621371))
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -653,11 +653,11 @@ private struct TripRow: View {
             .cornerRadius(4)
 
             HStack {
-                Label(String(format: "%.0f km EV", electricKm), systemImage: "bolt.fill")
+                Label(String(format: "%.0f mi EV", electricKm * 0.621371), systemImage: "bolt.fill")
                     .font(.system(size: 9, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.success)
                 Spacer()
-                Label(String(format: "%.0f km gas", hybridKm), systemImage: "fuelpump.fill")
+                Label(String(format: "%.0f mi gas", hybridKm * 0.621371), systemImage: "fuelpump.fill")
                     .font(.system(size: 9, weight: .medium, design: .rounded))
                     .foregroundStyle(Theme.warning)
             }

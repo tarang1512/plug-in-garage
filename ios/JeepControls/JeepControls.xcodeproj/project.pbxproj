@@ -29,6 +29,7 @@
 		41EF552E54B54DCC88E6684C /* GarageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA61D461E23FB36D1538CB0 /* GarageUITests.swift */; };
 		42069C3BB697E671B7B7F4E6 /* DemoWalkthrough.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C48DECE67EDB7F749A2F64 /* DemoWalkthrough.swift */; };
 		42239A94BB18D3609DEC7F85 /* LoginGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7879B1CDA7D395170C8674 /* LoginGate.swift */; };
+		4A92D1E3022265FB2ED766BE /* LastDrive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22428DD62333FFC614537F08 /* LastDrive.swift */; };
 		4C8C26AB18D14512D7B0F8C9 /* JeepAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41575777A76CDA4948E22EA2 /* JeepAuth.swift */; };
 		4D3B1F69C7BDAB40C770B1DB /* JeepCloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = C767629D7D3EA981C222273A /* JeepCloud.swift */; };
 		626DB70B3719F8174D0E1634 /* LockProvenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765164023C5132AE17FD70D3 /* LockProvenance.swift */; };
@@ -109,6 +110,7 @@
 		18F3DE9C763FAFB5EA98BEC1 /* EcoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EcoModels.swift; sourceTree = "<group>"; };
 		1CDBD62BB0BCB124B6C66D35 /* JeepControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JeepControlIntent.swift; sourceTree = "<group>"; };
 		1FC7B8AAD98E817D77D9000D /* AuthGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthGate.swift; sourceTree = "<group>"; };
+		22428DD62333FFC614537F08 /* LastDrive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastDrive.swift; sourceTree = "<group>"; };
 		23C48DECE67EDB7F749A2F64 /* DemoWalkthrough.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoWalkthrough.swift; sourceTree = "<group>"; };
 		2741BF0F7DE068CE69ABC78A /* VehicleExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleExtras.swift; sourceTree = "<group>"; };
 		2C4E511AA7216359ABF83080 /* PinStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinStore.swift; sourceTree = "<group>"; };
@@ -175,6 +177,7 @@
 				4C0400479372DED947D20AF3 /* InsightsViews.swift */,
 				B708E4CE1825D8D6BF9EAC1D /* JeepControlsApp.swift */,
 				32FB47DF8ADE83B3AB1A01D9 /* JeepNotifier.swift */,
+				22428DD62333FFC614537F08 /* LastDrive.swift */,
 				5960ABE3B378DD2B53AF3411 /* LoginView.swift */,
 				DF5153DA5600D111AD8D785F /* MapViews.swift */,
 				8C773A13D5D21335B648DB56 /* PinEntrySheet.swift */,
@@ -419,6 +422,7 @@
 				3AFA655E44D83425E556FE0A /* JeepControlIntent.swift in Sources */,
 				07F6CC1A399FBE652555AB24 /* JeepControlsApp.swift in Sources */,
 				F4BB2977D8F8D34123C3802F /* JeepNotifier.swift in Sources */,
+				4A92D1E3022265FB2ED766BE /* LastDrive.swift in Sources */,
 				9E7EA1FA24C828696999003A /* LockProvenance.swift in Sources */,
 				42239A94BB18D3609DEC7F85 /* LoginGate.swift in Sources */,
 				E41FCF543C6388D8683CECC3 /* LoginView.swift in Sources */,
