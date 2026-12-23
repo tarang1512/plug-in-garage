@@ -141,40 +141,9 @@ enum VehicleReports {
         return out.sorted { $0.at > $1.at }
     }
 
-    /// vehicleCapable / serviceEnabled per service, straight from the vehicle list.
-    static func services() async throws -> [VehicleService] {
-        if DemoMode.isActive { return demoDemoServices }
-        guard LoginGate.required else { return [] }
-        guard let s = await activeSession() else { throw ReportError.noSession }
-        let data = try await JeepCloud.shared.data("/v4/accounts/\(s.uid)/vehicles/", session: s)
-        let obj = try JSONSerialization.jsonObject(with: data)
-        let list: [[String: Any]]
-        if let direct = obj as? [[String: Any]] {
-            list = direct
-        } else if let dict = obj as? [String: Any], let vs = dict["vehicles"] as? [[String: Any]] {
-            list = vs
-        } else {
-            return []
-        }
-        guard let first = list.first, let rows = first["services"] as? [[String: Any]] else { return [] }
-        return rows.compactMap { r in
-            guard let name = r["service"] as? String else { return nil }
-            let enabled = (r["serviceEnabled"] as? Bool) ?? false
-            let capable = (r["vehicleCapable"] as? Bool) ?? false
-            guard capable else { return nil }
-            return VehicleService(id: name, enabled: enabled)
-        }
-        .sorted { $0.id < $1.id }
-    }
-
     private static var demoEvents: [VehicleEvent] {
         [VehicleEvent(id: "demo1", at: Date().addingTimeInterval(-600), name: "RDL"),
          VehicleEvent(id: "demo2", at: Date().addingTimeInterval(-3600), name: "DEEPREFRESH")]
-    }
-
-    private static var demoDemoServices: [VehicleService] {
-        ["RDL", "RDU", "REON", "REOFF", "HBLF", "DEEPREFRESH", "VHS"]
-            .map { VehicleService(id: $0, enabled: true) }
     }
 
     static func serviceHistory() async throws -> [ServiceVisit] {
