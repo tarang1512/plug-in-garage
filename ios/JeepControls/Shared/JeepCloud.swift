@@ -289,11 +289,62 @@ actor JeepCloud {
     }
 
     private var didLogPaths = false
+    /// Cached lock lookup: avoids hitting two extra endpoints on every refresh.
+    private var cached: (at: Date, lock: String?)?
 
     private func logKeyPathsOnce(_ data: Data, label: String) async {
         guard !didLogPaths else { return }
         didLogPaths = true
         await logKeyPaths(data, label: label)
+    }
+
+    /// Where the lock state actually lives.
+    ///
+    /// Not in the v3 status payload (verified: no lock key of any kind there).
+    /// The v1 remote status reports it per door, as
+    /// `doors.{driver,passenger,leftRear,rightRear}.status == "LOCKED"`.
+    /// Confirmed against the py-uconnect source that the retired backend used
+    /// (`models.apply_remote_status`), not guessed.
+    func lockState(_ s: JeepSession, vin: String) async -> String? {
+        if let cached, cached.at.timeIntervalSinceNow > -120 { return cached.lock }
+
+        var lastBodyBytes = -1
+        for version in ["v1", "v2"] {
+            let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/remote/status/"
+            do {
+                let data = try await get(path, credentials: s)
+                lastBodyBytes = data.count
+                await logKeyPaths(data, label: "remote:\(version)")
+                if let raw = Self.doorsLock(data) {
+                    cached = (Date(), raw)
+                    return raw
+                }
+            } catch {
+                await JeepAPILogger.shared.probe(
+                    "LOCKPROBE \(version) error \(error.localizedDescription)")
+            }
+        }
+        await JeepAPILogger.shared.probe("LOCKPROBE no lock; last body \(lastBodyBytes) bytes")
+        cached = (Date(), nil)
+        return nil
+    }
+
+    /// Four doors, one answer: locked only when every door the vehicle reports
+    /// says LOCKED; unlocked when any says UNLOCKED; nil when nothing is reported
+    /// (a sleeping car must not read as unlocked).
+    private static func doorsLock(_ data: Data) -> String? {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let doors = obj["doors"] as? [String: Any] else { return nil }
+        var states: [String] = []
+        for key in ["driver", "passenger", "leftRear", "rightRear"] {
+            if let status = (doors[key] as? [String: Any])?["status"] as? String {
+                states.append(status.uppercased())
+            }
+        }
+        guard !states.isEmpty else { return nil }
+        if states.contains(where: { $0.contains("UNLOCKED") }) { return "UNLOCKED" }
+        if states.allSatisfy({ $0.contains("LOCKED") }) { return "LOCKED" }
+        return nil
     }
 
     /// Diagnostic: key paths of a JSON payload, capped, values never included.
@@ -313,7 +364,7 @@ actor JeepCloud {
             }
         }
         walk(obj, "", 0)
-        await JeepAPILogger.shared.log("\(label) KEYPATHS " + paths.joined(separator: ","))
+        await JeepAPILogger.shared.probe("\(label) KEYPATHS " + paths.joined(separator: ","))
     }
 
     /// Vehicle attributes (nickname, model, colour, plate) as reported by the
@@ -480,6 +531,8 @@ actor JeepCloud {
         // Lock state: this was never mapped, so the home pill could only ever
         // render "unknown" in builds that talk to Stellantis directly.
         if let raw = info?.doorLockStatus?.raw, !raw.isEmpty {
+            payload["lock"] = ["locked": raw]
+        } else if let raw = await lockState(s, vin: vin) {
             payload["lock"] = ["locked": raw]
         }
 
