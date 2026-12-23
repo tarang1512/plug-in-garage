@@ -82,6 +82,76 @@ enum VehicleReports {
         }
     }
 
+    /// The vehicle's notification feed, newest first. Real events the cloud
+    /// recorded (remote commands, deep refreshes, charging), previously unused.
+    static func events() async throws -> [VehicleEvent] {
+        if DemoMode.isActive { return demoEvents }
+        guard LoginGate.required else { return [] }
+        guard let s = await activeSession() else { throw ReportError.noSession }
+        let vins = try await JeepCloud.shared.vehicles(s)
+        guard let vin = vins.first else { return [] }
+        // Raw bytes, not [[String: Any]]: Swift 6 forbids handing a
+        // non-Sendable dictionary across the actor boundary.
+        let raw = try await JeepCloud.shared.data(
+            "/v1/accounts/\(s.uid)/vehicles/\(vin)/notifications/", session: s)
+        let obj = try JSONSerialization.jsonObject(with: raw)
+        var rows: [[String: Any]] = []
+        if let dict = obj as? [String: Any] {
+            for key in ["notifications", "messages", "items", "data"] {
+                if let list = dict[key] as? [[String: Any]] { rows = list; break }
+                if let inner = dict[key] as? [String: Any],
+                   let list = inner["items"] as? [[String: Any]] { rows = list; break }
+            }
+        } else if let list = obj as? [[String: Any]] {
+            rows = list
+        }
+        var out: [VehicleEvent] = []
+        for r in rows {
+            guard let name = r["eventName"] as? String else { continue }
+            let ms = (r["timestamp"] as? Double) ?? Double(r["timestamp"] as? Int ?? 0)
+            guard ms > 0 else { continue }
+            let id = (r["id"] as? String) ?? UUID().uuidString
+            out.append(VehicleEvent(id: id, at: Date(timeIntervalSince1970: ms / 1000), name: name))
+        }
+        return out.sorted { $0.at > $1.at }
+    }
+
+    /// vehicleCapable / serviceEnabled per service, straight from the vehicle list.
+    static func services() async throws -> [VehicleService] {
+        if DemoMode.isActive { return demoDemoServices }
+        guard LoginGate.required else { return [] }
+        guard let s = await activeSession() else { throw ReportError.noSession }
+        let data = try await JeepCloud.shared.data("/v4/accounts/\(s.uid)/vehicles/", session: s)
+        let obj = try JSONSerialization.jsonObject(with: data)
+        let list: [[String: Any]]
+        if let direct = obj as? [[String: Any]] {
+            list = direct
+        } else if let dict = obj as? [String: Any], let vs = dict["vehicles"] as? [[String: Any]] {
+            list = vs
+        } else {
+            return []
+        }
+        guard let first = list.first, let rows = first["services"] as? [[String: Any]] else { return [] }
+        return rows.compactMap { r in
+            guard let name = r["service"] as? String else { return nil }
+            let enabled = (r["serviceEnabled"] as? Bool) ?? false
+            let capable = (r["vehicleCapable"] as? Bool) ?? false
+            guard capable else { return nil }
+            return VehicleService(id: name, enabled: enabled)
+        }
+        .sorted { $0.id < $1.id }
+    }
+
+    private static var demoEvents: [VehicleEvent] {
+        [VehicleEvent(id: "demo1", at: Date().addingTimeInterval(-600), name: "RDL"),
+         VehicleEvent(id: "demo2", at: Date().addingTimeInterval(-3600), name: "DEEPREFRESH")]
+    }
+
+    private static var demoDemoServices: [VehicleService] {
+        ["RDL", "RDU", "REON", "REOFF", "HBLF", "DEEPREFRESH", "VHS"]
+            .map { VehicleService(id: $0, enabled: true) }
+    }
+
     static func serviceHistory() async throws -> [ServiceVisit] {
         if DemoMode.isActive { return [] }
         guard LoginGate.required else { return [] }
