@@ -208,8 +208,16 @@ actor JeepAuth {
               let token = info["login_token"] as? String else {
             throw JeepAuthError.login("Uconnect did not return a session. Check your email and password.")
         }
-        let granted = (info["expires_in"] as? Double)
-            ?? (info["expires_in"] as? Int).map(Double.init)
+        // Gigya reports expires_in inconsistently: sometimes a number,
+        // sometimes a numeric string, and some sites omit it entirely. Reading
+        // only Double/Int made a granted 30-day session look like "no lifetime".
+        let granted = Self.seconds(info["expires_in"])
+            ?? Self.seconds(info["sessionExpiration"])
+            ?? Self.jwtRemainingSeconds(info["sessionToken"] as? String)
+            ?? Self.jwtRemainingSeconds(token)
+        // Log key names only — never token values.
+        await JeepAPILogger.shared.probe(
+            "SESSION_INFO keys=" + info.keys.sorted().joined(separator: ","))
         if let granted {
             // Append-only channel: the main log is cleared on every refresh,
             // which used to erase this line seconds after sign-in.
@@ -230,6 +238,33 @@ actor JeepAuth {
             throw JeepAuthError.login("Sign-in succeeded but no identity token was issued.")
         }
         return jwt
+    }
+
+    /// Digits arrive as Int, Double, NSNumber or String depending on the call.
+    private static func seconds(_ any: Any?) -> Double? {
+        switch any {
+        case let d as Double: return d > 0 ? d : nil
+        case let i as Int: return i > 0 ? Double(i) : nil
+        case let n as NSNumber: return n.doubleValue > 0 ? n.doubleValue : nil
+        case let s as String: return Double(s).flatMap { $0 > 0 ? $0 : nil }
+        default: return nil
+        }
+    }
+
+    /// Seconds left in a JWT, when the token is a JWT. Opaque tokens return nil.
+    private static func jwtRemainingSeconds(_ token: String?) -> Double? {
+        guard let token else { return nil }
+        let parts = token.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var body = String(parts[1])
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        while body.count % 4 != 0 { body += "=" }
+        guard let data = Data(base64Encoded: body),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let exp = seconds(obj["exp"]) else { return nil }
+        let left = exp - Date().timeIntervalSince1970
+        return left > 0 ? left : nil
     }
 
     private func gigyaBase() -> [String: String] {
