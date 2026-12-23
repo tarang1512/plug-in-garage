@@ -308,6 +308,19 @@ actor JeepCloud {
     func lockState(_ s: JeepSession, vin: String) async -> String? {
         if let cached, cached.at.timeIntervalSinceNow > -120 { return cached.lock }
 
+        // Cheap first: older status versions may carry a lock field that v3
+        // dropped. If one does, no vehicle wake is needed to know the truth.
+        for version in ["v1", "v2"] {
+            let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/status/"
+            if let data = try? await get(path, credentials: s) {
+                await logKeyPaths(data, label: "status:\(version)")
+                if let raw = Self.findLockKey(in: data) {
+                    cached = (Date(), raw)
+                    return raw
+                }
+            }
+        }
+
         var lastBodyBytes = -1
         for version in ["v1", "v2"] {
             let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/remote/status/"
@@ -327,6 +340,31 @@ actor JeepCloud {
         await JeepAPILogger.shared.probe("LOCKPROBE no lock; last body \(lastBodyBytes) bytes")
         cached = (Date(), nil)
         return nil
+    }
+
+    /// Any key whose name contains "lock", at a bounded depth. Only the value of
+    /// a lock-named key is read — nothing else in the payload is inspected.
+    private static func findLockKey(in data: Data) -> String? {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) else { return nil }
+        func walk(_ value: Any, _ key: String, _ depth: Int) -> String? {
+            guard depth < 6 else { return nil }
+            let lowered = key.lowercased()
+            if lowered.contains("lock") {
+                if let str = value as? String, !str.isEmpty { return str.uppercased() }
+                if let num = value as? NSNumber { return num.boolValue ? "LOCKED" : "UNLOCKED" }
+            }
+            if let dict = value as? [String: Any] {
+                for (k, v) in dict {
+                    if let hit = walk(v, k, depth + 1) { return hit }
+                }
+            } else if let arr = value as? [Any] {
+                for v in arr {
+                    if let hit = walk(v, key, depth + 1) { return hit }
+                }
+            }
+            return nil
+        }
+        return walk(obj, "", 0)
     }
 
     /// Four doors, one answer: locked only when every door the vehicle reports
@@ -839,6 +877,32 @@ actor JeepCloud {
     }
 
     /// Polls an operation until it reaches a terminal state.
+    /// Ask the car to upload a fresh status. This is the only mechanism that can
+    /// see a lock change made with the physical key: the fob never tells the
+    /// cloud, so the app must ask the vehicle to report.
+    ///
+    /// Costs a telematics wake, so it is user-initiated, never a background poll.
+    @discardableResult
+    func deepRefresh(_ s: JeepSession, vin: String, pinAuth: String) async -> Bool {
+        // Vehicles advertise DEEPREFRESH or DEEPREFRESH2; the second is tried if
+        // the first is rejected, matching how the official app falls back.
+        let attempts: [(name: String, version: String)] = [("DEEPREFRESH", "v1"), ("DEEPREFRESH2", "v2")]
+        for attempt in attempts {
+            do {
+                let cid = try await command(s, vin: vin, name: attempt.name,
+                                            apiVersion: attempt.version, path: "ev/",
+                                            pinAuthToken: pinAuth)
+                let op = await awaitOperation(s, vin: vin, correlationId: cid, timeout: 30)
+                await JeepAPILogger.shared.probe("DEEPREFRESH \(attempt.name) -> \(op.state)")
+                if op.state == "success" { return true }
+            } catch {
+                await JeepAPILogger.shared.probe(
+                    "DEEPREFRESH \(attempt.name) error \(error.localizedDescription)")
+            }
+        }
+        return false
+    }
+
     func awaitOperation(_ s: JeepSession, vin: String, correlationId: String,
                         timeout: TimeInterval = 40) async -> (state: String, detail: String?) {
         let deadline = Date().addingTimeInterval(timeout)

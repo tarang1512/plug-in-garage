@@ -76,6 +76,8 @@ struct ContentView: View {
     @State private var localLock: Bool? = LastKnownLock.current?.locked
     /// When that command was confirmed, for the provenance line.
     @State private var localLockAt: Date? = LastKnownLock.current?.at
+    /// True while asking the car itself for a fresh report.
+    @State private var checkingCar = false
     @State private var pinAction: JeepAction?
     @State private var address: String = ""
     /// Last range reading persisted to the App Group. Shown as a fallback when
@@ -411,6 +413,7 @@ struct ContentView: View {
                 // Tyre pressure lives on the Plan (service) tab, not here.
                 metricsGrid
                 controlsGrid
+                checkCarButton
                 refreshButton
             }
             .padding(.horizontal, 18)
@@ -602,6 +605,52 @@ struct ContentView: View {
                 confirmPanic = true
             }
         }
+    }
+
+    /// Fob changes are invisible to the cloud, so the only way to learn the real
+    /// lock state is to ask the vehicle to report. One tap, one wake.
+    private var checkCarButton: some View {
+        Button {
+            Task { await checkCarNow() }
+        } label: {
+            HStack(spacing: 8) {
+                if checkingCar {
+                    ProgressView().tint(Theme.textSecondary).scaleEffect(0.8)
+                } else {
+                    Image(systemName: "antenna.radiowaves.left.and.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+                Text(checkingCar ? "Asking the car…" : "Check car now")
+                    .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 11)
+            .background(RoundedRectangle(cornerRadius: Theme.radiusTile, style: .continuous)
+                .fill(Theme.surfaceSunken))
+        }
+        .buttonStyle(.plain)
+        .disabled(checkingCar)
+        .accessibilityHint("Asks the vehicle to upload a fresh status, including door lock state")
+    }
+
+    private func checkCarNow() async {
+        guard !checkingCar else { return }
+        withAnimation(Theme.springSnappy) { checkingCar = true }
+        defer { Task { withAnimation(Theme.smooth) { checkingCar = false } } }
+        guard let session = JeepAuth.storedSession(),
+              let pin = PinStore.load(), !pin.isEmpty else { return }
+        do {
+            let vins = try await JeepCloud.shared.vehicles(session)
+            guard let vin = vins.first else { return }
+            let token = try await JeepCloud.shared.pinAuth(session, pin: pin)
+            let ok = await JeepCloud.shared.deepRefresh(session, vin: vin, pinAuth: token)
+            await JeepAPILogger.shared.log("check car: \(ok ? "reported" : "no report")")
+        } catch {
+            await JeepAPILogger.shared.log("check car error: \(error.localizedDescription)")
+        }
+        await refresh()
     }
 
     private var refreshButton: some View {
