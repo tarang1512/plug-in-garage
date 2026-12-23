@@ -136,7 +136,6 @@ struct HistoryTabView: View {
                 LastDriveSection()
                 TripHistoryCard(trips: dash?.trips)
                 VehicleEventsSection()
-                ConnectedServicesSection()
                 PlanReportsSection()
                 ServiceHistorySection()
                 HealthSection()
