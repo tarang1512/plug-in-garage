@@ -50,6 +50,7 @@ enum AppTab: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var dash: JeepDashboard?
     @State private var errorText: String?
     @State private var isLoading = false
@@ -153,6 +154,13 @@ struct ContentView: View {
         }
         .preferredColorScheme(.dark)
         .task { await keepSessionFresh() }
+        // iOS suspends the 45-minute loop while the app is backgrounded, so a
+        // phone left overnight comes back with hour-old Cognito credentials.
+        // Renew on foreground instead of waiting for the next tick.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await renewIfStale() }
+        }
         .task {
             await refresh()
             withAnimation(Theme.springBouncy.delay(0.05)) { appeared = true }
@@ -629,6 +637,19 @@ struct ContentView: View {
             } else {
                 await JeepAPILogger.shared.log("session renewal failed — sign-in required")
             }
+        }
+    }
+
+    /// Re-mint Cognito credentials when returning to the app with stale ones.
+    /// This is a renewal from the stored sign-in, not a new login: no password.
+    private func renewIfStale() async {
+        guard LoginGate.required, JeepAuth.storedSession() == nil,
+              let stale = JeepAuth.storedAnySession() else { return }
+        if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
+            await JeepAPILogger.shared.log(
+                "session renewed on foreground (expires \(renewed.credentials.expiration))")
+        } else {
+            await JeepAPILogger.shared.log("session renewal failed — sign-in required")
         }
     }
 
