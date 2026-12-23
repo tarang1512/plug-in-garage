@@ -321,6 +321,26 @@ actor JeepCloud {
             }
         }
 
+        // The vehicle list carries a status snapshot on some vehicles, and the
+        // security endpoints exist for others. Neither is documented for every
+        // model year, so probe them and log what actually comes back.
+        let extraPaths = [
+            "/v4/accounts/\(s.uid)/vehicles/",
+            "/v1/accounts/\(s.uid)/vehicles/\(vin)/svla/status/",
+            "/v1/accounts/\(s.uid)/vehicles/\(vin)/theft/status/",
+        ]
+        for path in extraPaths {
+            if let data = try? await get(path, credentials: s) {
+                await logKeyPaths(data, label: "probe " + path)
+                if let raw = Self.doorsLock(data) ?? Self.findLockKey(in: data) {
+                    cached = (Date(), raw)
+                    return raw
+                }
+            } else {
+                await JeepAPILogger.shared.probe("PROBE unavailable " + path)
+            }
+        }
+
         var lastBodyBytes = -1
         for version in ["v1", "v2"] {
             let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/remote/status/"

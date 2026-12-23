@@ -134,6 +134,8 @@ struct HistoryTabView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
                 TripHistoryCard(trips: dash?.trips)
+                VehicleEventsSection()
+                ConnectedServicesSection()
                 PlanReportsSection()
                 ServiceHistorySection()
                 HealthSection()
