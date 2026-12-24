@@ -20,6 +20,9 @@ struct AuthGate<Content: View>: View {
     var body: some View {
         contentOrLogin
             .task {
+                JeepWidgetSnapshot.removeLegacyAddresses()
+                await JeepAPILogger.shared.purge()
+                if LoginGate.required && JeepAuth.storedAnySession() == nil { JeepWidgetSnapshot.clear() }
                 guard LoginGate.required, session == nil else {
                     restoring = false
                     return

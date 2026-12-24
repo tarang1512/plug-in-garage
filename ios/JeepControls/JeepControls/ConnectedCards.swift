@@ -84,7 +84,7 @@ struct VehicleNotificationsCard: View {
             let dict = try await VehicleReports.fetch(
                 "/v1/accounts/\(session.uid)/vehicles/\(vin)/notifications/", session)
             let rows = VehicleNotificationsCard.rows(in: dict)
-            await JeepAPILogger.shared.log("notifications rows: \(rows.count) keys: \(dict.keys.sorted())")
+            await JeepAPILogger.shared.log("Vehicle report received")
             items = rows.enumerated().compactMap { index, row in
                 let title = (row["title"] as? String)
                     ?? (row["subject"] as? String)
@@ -105,7 +105,7 @@ struct VehicleNotificationsCard: View {
                 return VehicleNotification(id: "\(index)-\(title)", title: title, body: body, date: date)
             }
         } catch {
-            await JeepAPILogger.shared.log("notifications error: \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
             unavailable = true
         }
     }

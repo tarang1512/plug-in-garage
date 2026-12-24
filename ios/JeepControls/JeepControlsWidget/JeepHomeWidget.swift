@@ -58,20 +58,24 @@ struct JeepProvider: TimelineProvider {
                   lastUpdate: "just now",
                   odometer: "21,901 mi", range: "390 mi",
                   battery: "--", coolant: "--",
-                  address: "Middlesex, NJ")
+                  address: "Sample location")
     }
 
     func getSnapshot(in context: Context, completion: @escaping (JeepEntry) -> Void) {
-        let entry = JeepProvider.cachedEntry() ?? placeholder(in: context)
+        let entry = JeepProvider.cachedEntry() ?? (context.isPreview ? placeholder(in: context) : Self.emptyEntry())
         completion(entry)
         Task.detached { await JeepProvider.refreshCache() }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<JeepEntry>) -> Void) {
-        let entry = JeepProvider.cachedEntry() ?? placeholder(in: context)
+        let entry = JeepProvider.cachedEntry() ?? (context.isPreview ? placeholder(in: context) : Self.emptyEntry())
         let next = Calendar.current.date(byAdding: .minute, value: 2, to: Date()) ?? Date().addingTimeInterval(120)
         completion(Timeline(entries: [entry], policy: .after(next)))
         Task.detached { await JeepProvider.refreshCache() }
+    }
+
+    private static func emptyEntry() -> JeepEntry {
+        JeepEntry(date: Date(), isLocked: nil, engineRunning: nil, lastUpdate: "—", odometer: "—", range: "—", battery: "—", coolant: "—", address: "—")
     }
 
     // MARK: - Cache (widget providers must return synchronously)
@@ -97,7 +101,7 @@ struct JeepProvider: TimelineProvider {
             range: dict["range"] as? String ?? "--",
             battery: dict["battery"] as? String ?? "--",
             coolant: dict["coolant"] as? String ?? "--",
-            address: dict["address"] as? String ?? "--"
+            address: "--"
         )
     }
 
@@ -109,7 +113,7 @@ struct JeepProvider: TimelineProvider {
             "range": e.range,
             "battery": e.battery,
             "coolant": e.coolant,
-            "address": e.address
+            "address": "--"
         ]
         if let locked = e.isLocked { payload["isLocked"] = locked }
         if let running = e.engineRunning { payload["engineRunning"] = running }
@@ -119,7 +123,7 @@ struct JeepProvider: TimelineProvider {
 
     /// Called by the app after it reverse-geocodes, so the widget never needs to.
     static func storeAddress(_ address: String) {
-        sharedDefaults.set(address, forKey: "jeep.widget.address")
+        sharedDefaults.removeObject(forKey: "jeep.widget.address")
     }
 
     static func refreshCache() async {
@@ -218,6 +222,7 @@ struct JeepHomeWidgetView: View {
                     .font(.system(size: 7, weight: .semibold))
                     .foregroundStyle(WTheme.accent)
                 Text(entry.address)
+                    .privacySensitive()
                     .font(.system(size: 8, weight: .medium, design: .rounded))
                     .foregroundStyle(WTheme.textSecondary)
                     .lineLimit(1)
@@ -270,6 +275,7 @@ struct JeepHomeWidgetView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.address)
+                    .privacySensitive()
                         .font(.system(size: 9, weight: .medium, design: .rounded))
                         .foregroundStyle(WTheme.textSecondary)
                         .lineLimit(1)
@@ -330,6 +336,7 @@ struct JeepHomeWidgetView: View {
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(WTheme.accent)
                 Text(entry.address)
+                    .privacySensitive()
                     .font(.system(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(WTheme.textSecondary)
                     .lineLimit(1)

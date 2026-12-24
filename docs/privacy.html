@@ -19,7 +19,7 @@
 <body><main>
 <a class="back" href="index.html">← Plug-in Garage</a>
 <h1>Privacy Policy</h1>
-<p><strong>Last updated:</strong> 17 December 2026</p>
+<p><strong>Last updated:</strong> 24 December 2026</p>
 <p><strong>Applies to:</strong> the "Plug-in Garage" iOS app ("the app")</p>
 <h2>The short version</h2>
 <p>The app talks directly to your vehicle manufacturer's cloud service using the account you already have.</p>
@@ -30,12 +30,14 @@
 <tr><td>Your Uconnect email and password</td><td>Sent directly from your device to Stellantis' sign-in service (<code>login-us.jeep.com</code>) over HTTPS</td><td><strong>No.</strong> Never transmitted to us, never stored on the device</td></tr>
 <tr><td>Access tokens issued after sign-in</td><td>Stored in the iOS Keychain on your device only</td><td><strong>No</strong></td></tr>
 <tr><td>Vehicle data (charge, fuel, tyres, trips, location)</td><td>Retrieved directly from Stellantis' API and displayed on your device</td><td><strong>No.</strong> Not uploaded anywhere</td></tr>
-<tr><td>Vehicle location</td><td>Retrieved from Stellantis and shown on a map in the app</td><td><strong>No.</strong> Not stored by us, not shared with anyone</td></tr>
+<tr><td>Vehicle location</td><td>Retrieved from Stellantis and displayed using Apple Maps; Apple location services may process the coordinates to display a map or resolve an address</td><td><strong>No.</strong> Not received or stored by the developer</td></tr>
 </table>
 <p>The app contains <strong>no analytics, no advertising SDKs, no crash reporting SDKs, and no third-party trackers.</strong></p>
 <h2>Sample data</h2>
 <p>The app offers a "Preview with sample data" mode. Everything shown in that mode is fabricated. It does not</p>
 <p>contact any server and is clearly marked as sample data.</p>
+<h2>Local diagnostics and widgets</h2>
+<p>The current app may keep diagnostic logs and widget information locally on the device. The next app update reduces diagnostics to non-sensitive event labels in memory, removes precise addresses from widget storage, and clears vehicle-status caches when signing out.</p>
 <h2>Notifications</h2>
 <p>Command-result notifications are generated locally on your device. There is no push server, so nothing leaves</p>
 <p>your phone to produce them.</p>

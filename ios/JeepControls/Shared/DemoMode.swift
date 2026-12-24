@@ -93,9 +93,9 @@ enum DemoMode {
   }
  ],
  "location": {
-  "lat": 37.7749,
-  "lon": -122.4194,
-  "address": "Sample City (demo)",
+  "lat": 38.8895,
+  "lon": -77.0353,
+  "address": "National Mall, Washington, DC (sample)",
   "stale": false
  },
  "insights": {

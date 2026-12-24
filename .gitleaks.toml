@@ -15,11 +15,7 @@ useDefault = true
 [[allowlists]]
 description = "Public Jeep/Uconnect client API keys (not credentials)"
 regexes = [
-  '''OgNqp2eAv84oZvMrXPIzP8mR8a6d9bVm1aaH9LqU''',
-  '''3_5qxvrevRPG7--nEXe6huWdVvF5kV7bmmJcyLdaTJ8A45XUYpaR398QNeHkd7EB1X''',
-  '''fNQO6NjR1N6W0E5A6sTzR3YY4JGbuPv48Nj9aZci''',
-]
-paths = [
-  '''ios/JeepControls/Shared/JeepAuth\.swift''',
-  '''ios/JeepControls/Shared/JeepCloud\.swift''',
+  '''^OgNqp2eAv84oZvMrXPIzP8mR8a6d9bVm1aaH9LqU$''',
+  '''^3_5qxvrevRPG7--nEXe6huWdVvF5kV7bmmJcyLdaTJ8A45XUYpaR398QNeHkd7EB1X$''',
+  '''^fNQO6NjR1N6W0E5A6sTzR3YY4JGbuPv48Nj9aZci$''',
 ]

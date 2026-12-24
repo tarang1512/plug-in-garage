@@ -63,7 +63,7 @@ enum VehicleReports {
             guard let vin = vins.first else { return [] }
             let dict = try await fetch("/v1/accounts/\(s.uid)/vehicles/\(vin)/recall/", s)
             let rows = dict["recallDetails"] as? [[String: Any]] ?? []
-            await JeepAPILogger.shared.log("recalls rows: \(rows.count)")
+            await JeepAPILogger.shared.log("Vehicle report received")
             return rows.compactMap { r in
                 guard let campaign = r["fcaCampaignId"] as? String else { return nil }
                 return VehicleRecall(
@@ -77,7 +77,7 @@ enum VehicleReports {
                     letterURL: (r["ownerLetterUrl"] as? String).flatMap(URL.init(string:)))
             }
         } catch {
-            await JeepAPILogger.shared.log("recalls error: \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
             throw error
         }
     }
@@ -102,7 +102,7 @@ enum VehicleReports {
                 "/v2/accounts/\(s.uid)/vehicles/\(vin)/tripreport/trips/last/", session: s)
             return try LastDriveDecoding.from(data)
         } catch {
-            await JeepAPILogger.shared.log("last drive error: \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
             return nil
         }
     }
@@ -155,7 +155,7 @@ enum VehicleReports {
             guard let vin = vins.first else { return [] }
             let dict = try await fetch("/v1/accounts/\(s.uid)/vehicles/\(vin)/maintenance/history/", s)
             let rows = dict["serviceHistory"] as? [[String: Any]] ?? []
-            await JeepAPILogger.shared.log("serviceHistory rows: \(rows.count) keys: \(dict.keys.sorted())")
+            await JeepAPILogger.shared.log("Vehicle report received")
             return rows.enumerated().compactMap { index, r in
                 let ms = r["date"] as? Double
                 return ServiceVisit(
@@ -166,7 +166,7 @@ enum VehicleReports {
                     odometer: r["odometer"] as? String ?? "")
             }
         } catch {
-            await JeepAPILogger.shared.log("service history error: \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
             throw error
         }
     }
@@ -200,7 +200,7 @@ enum VehicleReports {
             }
             return (odo, warnings)
         } catch {
-            await JeepAPILogger.shared.log("vhr error: \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
             throw error
             return (nil, [])
         }

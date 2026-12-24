@@ -464,8 +464,7 @@ enum JeepWidgetSnapshot {
         }
         let batt = dash.battery.soc.map { String(format: "%.0f%%", $0) } ?? "--"
         let coolant = dash.temps.coolant.map { String(format: "%.0f\u{00B0}", $0) } ?? "--"
-        let previous = sharedDefaults().dictionary(forKey: entryKey)
-        let addr = address ?? (previous?["address"] as? String) ?? "--"
+        let addr = "--" // Exact vehicle addresses stay in the foreground app only.
         // UserDefaults only accepts property-list types. Wrapping a nil optional
         // in `as Any` bridges to NSNull, which throws on insert (the app used to
         // crash here whenever lock/engine state was unknown), so unknown values
@@ -494,7 +493,7 @@ enum JeepWidgetSnapshot {
     }
 
     static func storeAddress(_ address: String) {
-        sharedDefaults().set(address, forKey: addressKey)
+        sharedDefaults().removeObject(forKey: addressKey)
     }
 
     /// Persist the most recent range reading. Called by the app on every
@@ -505,6 +504,31 @@ enum JeepWidgetSnapshot {
         let defaults = sharedDefaults()
         defaults.set(miles, forKey: rangeMilesKey)
         defaults.set(Date().timeIntervalSince1970, forKey: rangeAtKey)
+    }
+
+    static func clear() {
+        let defaults = sharedDefaults()
+        for key in [entryKey, addressKey, rangeMilesKey, rangeAtKey] {
+            defaults.removeObject(forKey: key)
+        }
+        removeLegacyRangeCaches()
+    }
+
+    private static func removeLegacyRangeCaches() {
+        // Old releases stored VINs as cache keys.
+        for key in UserDefaults.standard.dictionaryRepresentation().keys where key.hasPrefix("rangeCache.") {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
+    static func removeLegacyAddresses() {
+        removeLegacyRangeCaches()
+        let defaults = sharedDefaults()
+        defaults.removeObject(forKey: addressKey)
+        if var entry = defaults.dictionary(forKey: entryKey) {
+            entry.removeValue(forKey: "address")
+            defaults.set(entry, forKey: entryKey)
+        }
     }
 
     /// Returns the cached range and when it was recorded, or nil if there is
@@ -639,6 +663,7 @@ actor JeepAPI {
     }
 
     private func request(_ path: String, method: String = "GET", body: Data? = nil) async throws -> Data {
+        guard !LoginGate.required else { throw JeepCloudError.notSignedIn }
         var req = URLRequest(url: BackendConfig.baseURL.appendingPathComponent(path))
         req.httpMethod = method
         req.setValue(BackendConfig.token, forHTTPHeaderField: "X-Token")
@@ -646,19 +671,15 @@ actor JeepAPI {
         if let body { req.httpBody = body }
         req.timeoutInterval = 60
 
-        await JeepAPILogger.shared.log("\(method) /\(path)")
+        await JeepAPILogger.shared.log("Vehicle request diagnostic")
         let (data, response) = try await session.data(for: req)
         guard let http = response as? HTTPURLResponse else {
             throw JeepAPIError.invalidResponse
         }
-        await JeepAPILogger.shared.log("→ \(http.statusCode)")
+        await JeepAPILogger.shared.log("Vehicle request diagnostic")
         guard http.statusCode < 400 else {
-            // Truncate and flatten the body: raw responses can echo request
-            // bodies (e.g. mirrored tokens) and shouldn't reach user-facing UI
-            // or the on-disk log unredacted.
-            let raw = String(data: data.prefix(120), encoding: .utf8) ?? ""
-            let safe = raw.replacingOccurrences(of: "\n", with: " ")
-            throw JeepAPIError.apiError(http.statusCode, safe)
+            // Do not surface raw response bodies (they may contain private values).
+            throw JeepAPIError.apiError(http.statusCode, "Request failed.")
         }
         return data
     }
@@ -684,7 +705,7 @@ actor JeepAPI {
             cached = (Date(), dash)
             return dash
         } catch {
-            await JeepAPILogger.shared.log("decode error: \(error)")
+            await JeepAPILogger.shared.log("Response decoding failed")
             throw JeepAPIError.invalidResponse
         }
     }
@@ -697,6 +718,8 @@ actor JeepAPI {
     }
 
     private var caps: (date: Date, value: JeepCapabilities)?
+
+    func clearCache() { cached = nil; caps = nil }
 
     /// Which commands this vehicle supports. Cached for an hour.
     func capabilities(force: Bool = false) async throws -> JeepCapabilities {

@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 
 /// On-device login for the Uconnect cloud, mirroring the official app:
 /// Gigya account login -> JWT -> Uconnect token exchange -> Cognito credentials.
@@ -67,6 +68,7 @@ enum JeepBrand {
 
 actor JeepAuth {
     static let shared = JeepAuth()
+    private var generation = 0
 
     private let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
@@ -80,6 +82,8 @@ actor JeepAuth {
 
     /// Full login. Returns a session and stores it in the Keychain.
     func login(email: String, password: String) async throws -> JeepSession {
+        generation += 1
+        let requestGeneration = generation
         let s = try await gigyaLogin(email: email, password: password)
         let jwt = try await gigyaJWT(loginToken: s.loginToken)
         let (identityId, token) = try await exchange(jwt: jwt)
@@ -89,6 +93,8 @@ actor JeepAuth {
                               identityId: identityId, identityToken: token,
                               loginToken: s.loginToken,
                               sessionLifetime: s.expiresIn)
+        guard requestGeneration == generation else { throw JeepCloudError.notSignedIn }
+        JeepWidgetSnapshot.clear()
         try Keychain.save(out)
         return out
     }
@@ -114,6 +120,8 @@ actor JeepAuth {
     /// Refreshes expired Cognito credentials using the stored identity token.
     /// Returns nil when the identity is too old and a fresh sign-in is required.
     func refreshIfPossible(_ session: JeepSession) async -> JeepSession? {
+        let requestGeneration = generation
+        guard Keychain.load()?.uid == session.uid else { return nil }
         // Fast path: the Cognito identity token is still valid.
         if let identityId = session.identityId, let token = session.identityToken,
            let creds = try? await cognitoCredentials(identityId: identityId, token: token) {
@@ -121,6 +129,7 @@ actor JeepAuth {
                                       identityId: identityId, identityToken: token,
                                       loginToken: session.loginToken,
                                       sessionLifetime: session.sessionLifetime)
+            guard requestGeneration == generation, Keychain.load()?.uid == session.uid else { return nil }
             try? Keychain.save(renewed)
             return renewed
         }
@@ -135,20 +144,32 @@ actor JeepAuth {
                                   identityId: identityId, identityToken: token,
                                   loginToken: loginToken,
                                   sessionLifetime: session.sessionLifetime)
+        guard requestGeneration == generation, Keychain.load()?.uid == session.uid else { return nil }
         try? Keychain.save(renewed)
         return renewed
     }
 
-    func signOut() {
+    /// Keep snapshot writes ordered with logout. An old in-flight refresh
+    /// cannot repopulate a previous account's widget after logout.
+    func publishSnapshot(_ dashboard: JeepDashboard, accountUID: String?) {
+        if LoginGate.required {
+            guard let accountUID, Keychain.load()?.uid == accountUID, !DemoMode.isActive else { return }
+        }
+        JeepWidgetSnapshot.storeRangeMiles(dashboard.range.totalMiles)
+        JeepWidgetSnapshot.store(JeepWidgetSnapshot.payload(from: dashboard, address: nil, date: Date()))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func signOut() async {
+        generation += 1
         Keychain.clear()
         PinStore.clear()
         LastKnownLock.clear()
-        // Signing out must not leave vehicle data behind: the diagnostics file
-        // records VIN, coordinates and command results.
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        for name in ["jeep-log.txt", "probe.txt"] {
-            try? FileManager.default.removeItem(at: docs.appendingPathComponent(name))
-        }
+        JeepWidgetSnapshot.clear()
+        WidgetCenter.shared.reloadAllTimelines()
+        await JeepAPI.shared.clearCache()
+        await JeepCloud.shared.clearCache()
+        await JeepAPILogger.shared.purge()
     }
 
     // MARK: - Gigya
@@ -217,13 +238,11 @@ actor JeepAuth {
             ?? Self.jwtRemainingSeconds(info["sessionToken"] as? String)
             ?? Self.jwtRemainingSeconds(token)
         // Log key names only — never token values.
-        await JeepAPILogger.shared.probe(
-            "SESSION_INFO keys=" + info.keys.sorted().joined(separator: ","))
-        if let granted {
+        await JeepAPILogger.shared.probe("Session diagnostic")
+        if granted != nil {
             // Append-only channel: the main log is cleared on every refresh,
             // which used to erase this line seconds after sign-in.
-            await JeepAPILogger.shared.probe(String(
-                format: "SESSION_GRANTED %.1f days", granted / 86_400))
+            await JeepAPILogger.shared.probe("Session diagnostic")
         } else {
             await JeepAPILogger.shared.probe("SESSION_GRANTED unknown (server stated no lifetime)")
         }
