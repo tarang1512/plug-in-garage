@@ -178,6 +178,9 @@ actor JeepCloud {
     /// instead of re-requesting on every appear.
     private var cachedDetails: String? = nil
 
+    func clearCache() { cached = nil; cachedDetails = nil; rangeCache.removeAll() }
+    private var rangeCache: [String: [String: Double]] = [:]
+
     private let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.timeoutIntervalForRequest = 25
@@ -239,19 +242,18 @@ actor JeepCloud {
 
         for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
 
-        await JeepAPILogger.shared.log("cloud GET \(path)")
+        await JeepAPILogger.shared.log("Vehicle request (GET)")
         let (data, response): (Data, URLResponse)
         do {
             (data, response) = try await session.data(for: req)
         } catch {
-            await JeepAPILogger.shared.log("cloud ERROR \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
             throw error
         }
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-        await JeepAPILogger.shared.log("cloud -> \(code) (\(data.count) bytes)")
+        await JeepAPILogger.shared.log("Vehicle request diagnostic")
         guard code == 200 else {
-            let body = String(data: data, encoding: .utf8) ?? ""
-            await JeepAPILogger.shared.log("cloud body: \(body.prefix(300))")
+            await JeepAPILogger.shared.log("Vehicle request diagnostic")
             throw JeepCloudError.http(code)
         }
         return data
@@ -284,13 +286,13 @@ actor JeepCloud {
         do {
             return try JSONDecoder().decode(CloudStatus.self, from: data)
         } catch {
-            throw JeepCloudError.decoding(String(String(describing: error).prefix(120)))
+            throw JeepCloudError.decoding("Response decoding failed")
         }
     }
 
     private var didLogPaths = false
     /// Cached lock lookup: avoids hitting two extra endpoints on every refresh.
-    private var cached: (at: Date, lock: String?)?
+    private var cached: (at: Date, account: String, vin: String, lock: String?)?
 
     private func logKeyPathsOnce(_ data: Data, label: String) async {
         guard !didLogPaths else { return }
@@ -306,7 +308,7 @@ actor JeepCloud {
     /// Confirmed against the py-uconnect source that the retired backend used
     /// (`models.apply_remote_status`), not guessed.
     func lockState(_ s: JeepSession, vin: String) async -> String? {
-        if let cached, cached.at.timeIntervalSinceNow > -120 { return cached.lock }
+        if let cached, cached.account == s.uid, cached.vin == vin, cached.at.timeIntervalSinceNow > -120 { return cached.lock }
 
         // Cheap first: older status versions may carry a lock field that v3
         // dropped. If one does, no vehicle wake is needed to know the truth.
@@ -315,7 +317,7 @@ actor JeepCloud {
             if let data = try? await get(path, credentials: s) {
                 await logKeyPaths(data, label: "status:\(version)")
                 if let raw = Self.findLockKey(in: data) {
-                    cached = (Date(), raw)
+                    cached = (Date(), s.uid, vin, raw)
                     return raw
                 }
             }
@@ -333,32 +335,29 @@ actor JeepCloud {
             if let data = try? await get(path, credentials: s) {
                 await logKeyPaths(data, label: "probe " + path)
                 if let raw = Self.doorsLock(data) ?? Self.findLockKey(in: data) {
-                    cached = (Date(), raw)
+                    cached = (Date(), s.uid, vin, raw)
                     return raw
                 }
             } else {
-                await JeepAPILogger.shared.probe("PROBE unavailable " + path)
+                await JeepAPILogger.shared.probe("Vehicle response diagnostic")
             }
         }
 
-        var lastBodyBytes = -1
         for version in ["v1", "v2"] {
             let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/remote/status/"
             do {
                 let data = try await get(path, credentials: s)
-                lastBodyBytes = data.count
                 await logKeyPaths(data, label: "remote:\(version)")
                 if let raw = Self.doorsLock(data) {
-                    cached = (Date(), raw)
+                    cached = (Date(), s.uid, vin, raw)
                     return raw
                 }
             } catch {
-                await JeepAPILogger.shared.probe(
-                    "LOCKPROBE \(version) error \(error.localizedDescription)")
+                await JeepAPILogger.shared.probe("Vehicle status diagnostic")
             }
         }
-        await JeepAPILogger.shared.probe("LOCKPROBE no lock; last body \(lastBodyBytes) bytes")
-        cached = (Date(), nil)
+        await JeepAPILogger.shared.probe("Vehicle status diagnostic")
+        cached = (Date(), s.uid, vin, nil)
         return nil
     }
 
@@ -422,7 +421,7 @@ actor JeepCloud {
             }
         }
         walk(obj, "", 0)
-        await JeepAPILogger.shared.probe("\(label) KEYPATHS " + paths.joined(separator: ","))
+        await JeepAPILogger.shared.probe("Vehicle status diagnostic")
     }
 
     /// Vehicle attributes (nickname, model, colour, plate) as reported by the
@@ -464,7 +463,7 @@ actor JeepCloud {
         do {
             return try JSONDecoder().decode(CloudLocation.self, from: data)
         } catch {
-            throw JeepCloudError.decoding(String(String(describing: error).prefix(120)))
+            throw JeepCloudError.decoding("Response decoding failed")
         }
     }
 
@@ -501,10 +500,10 @@ actor JeepCloud {
             // appending another produced "//" paths that the gateway rejected.
             let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/\(route)"
             do {
-                let data = try await get(path, credentials: s)
-                await JeepAPILogger.shared.probe("OK \(version)/\(route) \(data.count)b")
+                _ = try await get(path, credentials: s)
+                await JeepAPILogger.shared.probe("Vehicle operation diagnostic")
             } catch {
-                await JeepAPILogger.shared.probe("FAIL \(version)/\(route) :: \(error.localizedDescription)")
+                await JeepAPILogger.shared.probe("Vehicle operation failed")
             }
         }
     }
@@ -515,10 +514,10 @@ actor JeepCloud {
         let routes = ["recall/", "vhr/", "theft/status/", "maintenance/history/", "preferences/"]
         for r in routes {
             do {
-                let data = try await get("/v1/accounts/\(s.uid)/vehicles/\(vin)/\(r)", credentials: s)
-                await JeepAPILogger.shared.probe("RAW \(r) \(String(data: data, encoding: .utf8)?.prefix(4000) ?? "")")
+                _ = try await get("/v1/accounts/\(s.uid)/vehicles/\(vin)/\(r)", credentials: s)
+                await JeepAPILogger.shared.probe("Vehicle response diagnostic")
             } catch {
-                await JeepAPILogger.shared.probe("RAWFAIL \(r) \(error.localizedDescription)")
+                await JeepAPILogger.shared.probe("Vehicle response diagnostic")
             }
         }
     }
@@ -754,20 +753,21 @@ actor JeepCloud {
         // The vehicle reports range only sometimes. Keep the last real reading
         // per VIN and surface it explicitly as last-known, never as live.
         // FIXED: Clean up old VIN cache keys to prevent unbounded growth.
-        let cacheKey = "rangeCache.\(vin)"
-        cleanupOldRangeCaches(currentVin: vin)
+        let cacheKey = s.uid + ":" + vin
+        let cutoff = Date().addingTimeInterval(-30 * 86400).timeIntervalSince1970
+        rangeCache = rangeCache.filter { ($0.value["at"] ?? 0) > cutoff }
         if let live = payload["range"] as? [String: Any], let km = live["total_km"] as? Double, km > 0 {
-            UserDefaults.standard.set(["total_km": km,
-                                       "ev_km": live["ev_km"] ?? 0,
-                                       "at": Date().timeIntervalSince1970], forKey: cacheKey)
-        } else if let cached = UserDefaults.standard.dictionary(forKey: cacheKey),
-                  let km = cached["total_km"] as? Double, km > 0 {
+            rangeCache[cacheKey] = ["total_km": km,
+                                    "ev_km": live["ev_km"] as? Double ?? 0,
+                                    "at": Date().timeIntervalSince1970]
+        } else if let cached = rangeCache[cacheKey],
+                  let km = cached["total_km"], km > 0 {
             var r: [String: Any] = [
                 "total_km": km,
                 "total_miles": km * 0.621371,
                 "cached_at": cached["at"] ?? 0,
             ]
-            if let evKm = cached["ev_km"] as? Double, evKm > 0 {
+            if let evKm = cached["ev_km"], evKm > 0 {
                 r["ev_km"] = evKm
                 r["ev_miles"] = evKm * 0.621371
             }
@@ -807,24 +807,8 @@ actor JeepCloud {
         do {
             return try JSONDecoder().decode(JeepDashboard.self, from: data)
         } catch {
-            await JeepAPILogger.shared.log("dashboard decode error: \(error)")
-            throw JeepCloudError.decoding(String(String(describing: error).prefix(140)))
-        }
-    }
-
-    // MARK: - Cache cleanup
-    
-    /// Remove stale VIN range cache entries older than 30 days to prevent
-    /// unbounded UserDefaults growth when switching vehicles.
-    private func cleanupOldRangeCaches(currentVin: String) {
-        let prefix = "rangeCache."
-        let cutoff = Date().addingTimeInterval(-30 * 86400).timeIntervalSince1970
-        for key in UserDefaults.standard.dictionaryRepresentation().keys {
-            guard key.hasPrefix(prefix), key != "\(prefix)\(currentVin)" else { continue }
-            if let dict = UserDefaults.standard.dictionary(forKey: key),
-               let at = dict["at"] as? Double, at < cutoff {
-                UserDefaults.standard.removeObject(forKey: key)
-            }
+            await JeepAPILogger.shared.log("Response decoding failed")
+            throw JeepCloudError.decoding("Response decoding failed")
         }
     }
 
@@ -913,11 +897,10 @@ actor JeepCloud {
                                             apiVersion: attempt.version, path: "ev/",
                                             pinAuthToken: pinAuth)
                 let op = await awaitOperation(s, vin: vin, correlationId: cid, timeout: 30)
-                await JeepAPILogger.shared.probe("DEEPREFRESH \(attempt.name) -> \(op.state)")
+                await JeepAPILogger.shared.probe("Vehicle refresh diagnostic")
                 if op.state == "success" { return true }
             } catch {
-                await JeepAPILogger.shared.probe(
-                    "DEEPREFRESH \(attempt.name) error \(error.localizedDescription)")
+                await JeepAPILogger.shared.probe("Vehicle refresh diagnostic")
             }
         }
         return false
@@ -1000,13 +983,12 @@ actor JeepCloud {
         for (k, v) in signed { headers[k] = v }
         for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
 
-        await JeepAPILogger.shared.log("cloud POST \(path)")
+        await JeepAPILogger.shared.log("Vehicle request (POST)")
         let (data, response) = try await session.data(for: req)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-        await JeepAPILogger.shared.log("cloud POST -> \(code) (\(data.count) bytes)")
+        await JeepAPILogger.shared.log("Vehicle request (POST)")
         guard (200...299).contains(code) else {
-            let text = String(data: data, encoding: .utf8) ?? ""
-            await JeepAPILogger.shared.log("cloud POST body: \(text.prefix(300))")
+            await JeepAPILogger.shared.log("Vehicle request (POST)")
             throw JeepCloudError.http(code)
         }
         return data

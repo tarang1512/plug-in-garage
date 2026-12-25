@@ -654,7 +654,7 @@ struct ContentView: View {
             guard let vin = vins.first else { return }
             let token = try await JeepCloud.shared.pinAuth(session, pin: pin)
             let ok = await JeepCloud.shared.deepRefresh(session, vin: vin, pinAuth: token)
-            await JeepAPILogger.shared.log("check car: \(ok ? "reported" : "no report")")
+            await JeepAPILogger.shared.log("Vehicle operation diagnostic")
             if !ok {
                 // Both attempts were refused for this vehicle. Say it instead of
                 // leaving the user to wonder whether the tap registered.
@@ -665,7 +665,7 @@ struct ContentView: View {
                 withAnimation(Theme.smooth) { commandError = nil }
             }
         } catch {
-            await JeepAPILogger.shared.log("check car error: \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
         }
         await refresh()
     }
@@ -733,7 +733,7 @@ struct ContentView: View {
             }
             guard LoginGate.required, let stale = JeepAuth.storedAnySession() else { continue }
             if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
-                await JeepAPILogger.shared.log("session kept fresh (expires \(renewed.credentials.expiration))")
+                await JeepAPILogger.shared.log("Session diagnostic")
             } else {
                 await JeepAPILogger.shared.log("session renewal failed — sign-in required")
             }
@@ -746,14 +746,14 @@ struct ContentView: View {
         guard LoginGate.required, JeepAuth.storedSession() == nil,
               let stale = JeepAuth.storedAnySession() else { return }
         if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
-            await JeepAPILogger.shared.log(
-                "session renewed on foreground (expires \(renewed.credentials.expiration))")
+            await JeepAPILogger.shared.log("Session diagnostic")
         } else {
             await JeepAPILogger.shared.log("session renewal failed — sign-in required")
         }
     }
 
     private func refresh() async {
+        let accountUID = JeepAuth.storedAnySession()?.uid
         isLoading = true
         await JeepAPILogger.shared.clear()
         // Cognito credentials last about an hour. Renew them from the stored
@@ -762,26 +762,29 @@ struct ContentView: View {
         if LoginGate.required, JeepAuth.storedSession() == nil,
            let stale = JeepAuth.storedAnySession() {
             if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
-                await JeepAPILogger.shared.log("session renewed (expires \(renewed.credentials.expiration))")
+                await JeepAPILogger.shared.log("Session diagnostic")
             } else {
                 await JeepAPILogger.shared.log("session renewal failed — sign-in required")
             }
         }
         if let stored = JeepAuth.storedSession(), let days = stored.sessionLifetime {
-            await JeepAPILogger.shared.probe(String(format: "SESSION_LIFETIME %.1f days", days / 86_400))
+            await JeepAPILogger.shared.probe("Session diagnostic")
         }
         do {
             // First, trigger backend to poll Jeep API for fresh data
             try? await JeepAPI.shared.forceBackendRefresh()
             // Then fetch the updated dashboard
             let d = try await JeepAPI.shared.dashboard(force: true)
+            if LoginGate.required && !DemoMode.isActive && JeepAuth.storedAnySession()?.uid != accountUID {
+                isLoading = false
+                return
+            }
             withAnimation(Theme.springSnappy) {
                 dash = d
                 errorText = nil
             }
             // Persist the most recent range reading into the App Group so the
             // widget (and a later failed refresh) can still show a number.
-            JeepWidgetSnapshot.storeRangeMiles(d.range.totalMiles)
             // Publish the fresh snapshot to the App Group so the widget mirrors
             // the app immediately (same suite + entry key the widget provider reads).
             var resolved: String?
@@ -790,11 +793,8 @@ struct ContentView: View {
             }
             if let resolved = resolved {
                 withAnimation(Theme.smooth) { address = resolved }
-                JeepWidgetSnapshot.storeAddress(resolved)
             }
-            let payload = JeepWidgetSnapshot.payload(from: d, address: resolved, date: Date())
-            JeepWidgetSnapshot.store(payload)
-            WidgetCenter.shared.reloadAllTimelines()
+            await JeepAuth.shared.publishSnapshot(d, accountUID: accountUID)
         } catch {
             withAnimation(Theme.springSnappy) { errorText = error.localizedDescription }
             logs = await JeepAPILogger.shared.allLines()
@@ -852,7 +852,7 @@ struct ContentView: View {
 
     /// Load the vehicle's command capabilities (cached server-side for an hour).
     private func loadCapabilities() async {
-        do { caps = try await JeepAPI.shared.capabilities() } catch { await JeepAPILogger.shared.log("capabilities error: \(error)") }
+        do { caps = try await JeepAPI.shared.capabilities() } catch { await JeepAPILogger.shared.log("Vehicle operation failed") }
     }
 
     private func run(_ action: JeepAction) async {
@@ -869,6 +869,7 @@ struct ContentView: View {
         let authorized = await BiometricGate.authorize(reason: "\(action.title) your vehicle")
         if !authorized {
             Haptic.tap()
+            showBanner("Device authentication required. Enable Face ID or a passcode and try again.", success: false)
             isLoading = false
             return
         }
@@ -915,7 +916,7 @@ struct ContentView: View {
                 withAnimation(Theme.springBouncy) { flash = .success }
                 if !result.isConfirmed {
                     // Sent but unconfirmed — say so instead of implying success.
-                    await JeepAPILogger.shared.log("unconfirmed: \(result.outcomeText)")
+                    await JeepAPILogger.shared.log("Vehicle operation diagnostic")
                 }
                 try? await Task.sleep(nanoseconds: 450_000_000)
                 withAnimation(Theme.smooth) { flash = nil }

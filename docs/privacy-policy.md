@@ -1,7 +1,7 @@
-# Privacy Policy — 4xe Companion
+# Privacy Policy — Plug-in Garage
 
-**Last updated:** 17 December 2026
-**Applies to:** the "4xe Companion" iOS app ("the app")
+**Last updated:** 24 December 2026
+**Applies to:** the "Plug-in Garage" iOS app ("the app")
 
 ## The short version
 
@@ -15,7 +15,7 @@ The app talks directly to your vehicle manufacturer's cloud service using the ac
 | Your Uconnect email and password | Sent directly from your device to Stellantis' sign-in service (`login-us.jeep.com`) over HTTPS | **No.** Never transmitted to us, never stored on the device |
 | Access tokens issued after sign-in | Stored in the iOS Keychain on your device only | **No** |
 | Vehicle data (charge, fuel, tyres, trips, location) | Retrieved directly from Stellantis' API and displayed on your device | **No.** Not uploaded anywhere |
-| Vehicle location | Retrieved from Stellantis and shown on a map in the app | **No.** Not stored by us, not shared with anyone |
+| Vehicle location | Retrieved from Stellantis and displayed using Apple Maps; Apple location services may process coordinates | **No.** Not received or stored by the developer |
 
 The app contains **no analytics, no advertising SDKs, no crash reporting SDKs, and no third-party trackers.**
 
@@ -47,10 +47,13 @@ will be stated in the App Store release notes.
 
 ## Contact
 
-Questions about this policy: **support@example.com**
+Questions about this policy: **patelbot1512@gmail.com**
 
 ## Trademarks
 
 Not affiliated with, endorsed by, or sponsored by Stellantis. "Jeep", "Uconnect" and related marks are the
 property of their respective owners. This app uses the account and connected-services subscription you
 already have with your vehicle manufacturer.
+
+### Local diagnostics and widgets
+The current app may keep diagnostic logs and widget information locally. The next app update keeps only non-sensitive diagnostic labels in memory, removes precise addresses from widget storage and clears vehicle-status caches at sign-out. Apple Maps and location services may process coordinates to show maps or resolve addresses. The developer receives none of this data.

@@ -330,7 +330,7 @@ struct VehicleDetails: Codable, Sendable {
             }
             return VehicleDetails(vin: vin)
         } catch {
-            await JeepAPILogger.shared.log("details error: \(error.localizedDescription)")
+            await JeepAPILogger.shared.log("Vehicle operation failed")
             return nil
         }
     }

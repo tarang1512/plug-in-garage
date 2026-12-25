@@ -11,15 +11,15 @@ enum BiometricGate {
 
     /// Returns true when the command may proceed.
     static func authorize(reason: String) async -> Bool {
-        guard isRequired else { return true }
+        guard isRequired, !DemoMode.isActive else { return true }
 
         let context = LAContext()
         context.localizedCancelTitle = "Cancel"
         var error: NSError?
         // Prefer biometrics, fall back to the device passcode.
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            // No biometrics/passcode configured: don't brick the app.
-            return true
+            // Device authentication is mandatory. Fail closed if unavailable.
+            return false
         }
         do {
             return try await context.evaluatePolicy(.deviceOwnerAuthentication,
