@@ -732,7 +732,7 @@ struct ContentView: View {
                 return
             }
             guard LoginGate.required, let stale = JeepAuth.storedAnySession() else { continue }
-            if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
+            if await JeepAuth.shared.refreshIfPossible(stale) != nil {
                 await JeepAPILogger.shared.log("Session diagnostic")
             } else {
                 await JeepAPILogger.shared.log("session renewal failed — sign-in required")
@@ -745,7 +745,7 @@ struct ContentView: View {
     private func renewIfStale() async {
         guard LoginGate.required, JeepAuth.storedSession() == nil,
               let stale = JeepAuth.storedAnySession() else { return }
-        if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
+        if await JeepAuth.shared.refreshIfPossible(stale) != nil {
             await JeepAPILogger.shared.log("Session diagnostic")
         } else {
             await JeepAPILogger.shared.log("session renewal failed — sign-in required")
@@ -761,13 +761,13 @@ struct ContentView: View {
         // to the signed-out state mid-session.
         if LoginGate.required, JeepAuth.storedSession() == nil,
            let stale = JeepAuth.storedAnySession() {
-            if let renewed = await JeepAuth.shared.refreshIfPossible(stale) {
+            if await JeepAuth.shared.refreshIfPossible(stale) != nil {
                 await JeepAPILogger.shared.log("Session diagnostic")
             } else {
                 await JeepAPILogger.shared.log("session renewal failed — sign-in required")
             }
         }
-        if let stored = JeepAuth.storedSession(), let days = stored.sessionLifetime {
+        if let stored = JeepAuth.storedSession(), stored.sessionLifetime != nil {
             await JeepAPILogger.shared.probe("Session diagnostic")
         }
         do {

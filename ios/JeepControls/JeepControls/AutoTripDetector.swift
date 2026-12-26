@@ -127,7 +127,7 @@ final class AutoTripDetector: NSObject, ObservableObject {
         get { UserDefaults.standard.bool(forKey: "autoTripDetectionEnabled") }
         set {
             UserDefaults.standard.set(newValue, forKey: "autoTripDetectionEnabled")
-            newValue ? start() : stop()
+            if newValue { start() } else { stop() }
         }
     }
 

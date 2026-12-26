@@ -176,7 +176,7 @@ actor JeepCloud {
 
     /// Last vehicle-details payload, kept so the Profile tab opens with data
     /// instead of re-requesting on every appear.
-    private var cachedDetails: String? = nil
+    private var cachedDetails: String?
 
     func clearCache() { cached = nil; cachedDetails = nil; rangeCache.removeAll() }
     private var rangeCache: [String: [String: Double]] = [:]
@@ -473,29 +473,29 @@ actor JeepCloud {
     /// for a specific account is measured rather than assumed. Results land in
     /// the app log as `PROBE <path> -> <code> <bytes>`.
     func probe(_ s: JeepSession, vin: String) async {
-        let routes: [(String, String, String)] = [
-            ("v2", "status", ""),
-            ("v1", "status", ""),
-            ("v1", "remote/status/", ""),
-            ("v1", "theft/status/", ""),
-            ("v1", "theft/alarm/", ""),
-            ("v1", "vhr/", ""),
-            ("v1", "nickname/", ""),
-            ("v1", "preferences/", ""),
-            ("v1", "subscription/", ""),
-            ("v1", "recall/", ""),
-            ("v1", "maintenance/history/", ""),
-            ("v1", "svla/status/", ""),
-            ("v1", "remote/custom/configurations/", ""),
-            ("v1", "digitalglovebox/vehicleequipment/equipment/", ""),
-            ("v2", "ecocoaching/get-trips/daily/", ""),
-            ("v2", "ecocoaching/profiles/", ""),
-            ("v2", "ecocoaching/suggestions/", ""),
-            ("v2", "tripreport/trips/last/", ""),
-            ("v2", "tripreport/settings/", ""),
-            ("v3", "parentalcontrols/config/", ""),
+        let routes = [
+            ["v2", "status", ""],
+            ["v1", "status", ""],
+            ["v1", "remote/status/", ""],
+            ["v1", "theft/status/", ""],
+            ["v1", "theft/alarm/", ""],
+            ["v1", "vhr/", ""],
+            ["v1", "nickname/", ""],
+            ["v1", "preferences/", ""],
+            ["v1", "subscription/", ""],
+            ["v1", "recall/", ""],
+            ["v1", "maintenance/history/", ""],
+            ["v1", "svla/status/", ""],
+            ["v1", "remote/custom/configurations/", ""],
+            ["v1", "digitalglovebox/vehicleequipment/equipment/", ""],
+            ["v2", "ecocoaching/get-trips/daily/", ""],
+            ["v2", "ecocoaching/profiles/", ""],
+            ["v2", "ecocoaching/suggestions/", ""],
+            ["v2", "tripreport/trips/last/", ""],
+            ["v2", "tripreport/settings/", ""],
+            ["v3", "parentalcontrols/config/", ""]
         ]
-        for (version, route, _) in routes {
+        for r in routes { let version = r[0], route = r[1]
             // Routes carry their own trailing slash where the API expects one;
             // appending another produced "//" paths that the gateway rejected.
             let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/\(route)"

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tabs rebuilt around what the vehicle actually reports on-device. Each tab
+// Tabs rebuilt around what the vehicle actually reports on-device. Each tab
 /// now owns its real subject: Energy = battery and charging, Plan = recalls and
 /// servicing, History = trips and health. Empty states say so instead of showing
 /// a permanent spinner or a zero that was never measured.
@@ -112,7 +112,7 @@ struct PlanTabView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 12) {
-                if let t = dash?.tires, (t.fl != nil || t.fr != nil || t.rl != nil || t.rr != nil) {
+                if let t = dash?.tires, t.fl != nil || t.fr != nil || t.rl != nil || t.rr != nil {
                     TyreDiagramCard(tires: t)
                 }
                 if let m = dash?.insights?.maintenance {
@@ -185,7 +185,7 @@ struct TripHistoryCard: View {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, trip in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Text(trip.name?.isEmpty == false ? trip.name! : "Trip")
+                                Text(trip.name ?? "Trip")
                                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer()
