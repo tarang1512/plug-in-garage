@@ -202,7 +202,6 @@ enum VehicleReports {
         } catch {
             await JeepAPILogger.shared.log("Vehicle operation failed")
             throw error
-            return (nil, [])
         }
     }
 

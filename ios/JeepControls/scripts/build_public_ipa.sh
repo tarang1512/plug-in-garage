@@ -30,7 +30,7 @@ cat > "$PWD/build/ExportOptions.public.plist" <<PLIST
   <key>method</key><string>app-store-connect</string>
   <key>destination</key><string>export</string>
   <key>signingStyle</key><string>automatic</string>
-  <key>teamID</key><string>YOUR_TEAM_ID</string>
+  <key>teamID</key><string>FP62763A53</string>
   <key>stripSwiftSymbols</key><true/>
   <key>compileBitcode</key><false/>
 </dict>

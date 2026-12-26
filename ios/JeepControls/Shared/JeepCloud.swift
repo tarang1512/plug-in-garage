@@ -176,7 +176,7 @@ actor JeepCloud {
 
     /// Last vehicle-details payload, kept so the Profile tab opens with data
     /// instead of re-requesting on every appear.
-    private var cachedDetails: String? = nil
+    private var cachedDetails: String?
 
     func clearCache() { cached = nil; cachedDetails = nil; rangeCache.removeAll() }
     private var rangeCache: [String: [String: Double]] = [:]
@@ -292,7 +292,13 @@ actor JeepCloud {
 
     private var didLogPaths = false
     /// Cached lock lookup: avoids hitting two extra endpoints on every refresh.
-    private var cached: (at: Date, account: String, vin: String, lock: String?)?
+    private struct CachedLock {
+        let at: Date
+        let account: String
+        let vin: String
+        let lock: String?
+    }
+    private var cached: CachedLock?
 
     private func logKeyPathsOnce(_ data: Data, label: String) async {
         guard !didLogPaths else { return }
@@ -317,7 +323,7 @@ actor JeepCloud {
             if let data = try? await get(path, credentials: s) {
                 await logKeyPaths(data, label: "status:\(version)")
                 if let raw = Self.findLockKey(in: data) {
-                    cached = (Date(), s.uid, vin, raw)
+                    cached = CachedLock(at: Date(), account: s.uid, vin: vin, lock: raw)
                     return raw
                 }
             }
@@ -335,7 +341,7 @@ actor JeepCloud {
             if let data = try? await get(path, credentials: s) {
                 await logKeyPaths(data, label: "probe " + path)
                 if let raw = Self.doorsLock(data) ?? Self.findLockKey(in: data) {
-                    cached = (Date(), s.uid, vin, raw)
+                    cached = CachedLock(at: Date(), account: s.uid, vin: vin, lock: raw)
                     return raw
                 }
             } else {
@@ -349,7 +355,7 @@ actor JeepCloud {
                 let data = try await get(path, credentials: s)
                 await logKeyPaths(data, label: "remote:\(version)")
                 if let raw = Self.doorsLock(data) {
-                    cached = (Date(), s.uid, vin, raw)
+                    cached = CachedLock(at: Date(), account: s.uid, vin: vin, lock: raw)
                     return raw
                 }
             } catch {
@@ -357,7 +363,7 @@ actor JeepCloud {
             }
         }
         await JeepAPILogger.shared.probe("Vehicle status diagnostic")
-        cached = (Date(), s.uid, vin, nil)
+        cached = CachedLock(at: Date(), account: s.uid, vin: vin, lock: nil)
         return nil
     }
 
@@ -473,29 +479,29 @@ actor JeepCloud {
     /// for a specific account is measured rather than assumed. Results land in
     /// the app log as `PROBE <path> -> <code> <bytes>`.
     func probe(_ s: JeepSession, vin: String) async {
-        let routes: [(String, String, String)] = [
-            ("v2", "status", ""),
-            ("v1", "status", ""),
-            ("v1", "remote/status/", ""),
-            ("v1", "theft/status/", ""),
-            ("v1", "theft/alarm/", ""),
-            ("v1", "vhr/", ""),
-            ("v1", "nickname/", ""),
-            ("v1", "preferences/", ""),
-            ("v1", "subscription/", ""),
-            ("v1", "recall/", ""),
-            ("v1", "maintenance/history/", ""),
-            ("v1", "svla/status/", ""),
-            ("v1", "remote/custom/configurations/", ""),
-            ("v1", "digitalglovebox/vehicleequipment/equipment/", ""),
-            ("v2", "ecocoaching/get-trips/daily/", ""),
-            ("v2", "ecocoaching/profiles/", ""),
-            ("v2", "ecocoaching/suggestions/", ""),
-            ("v2", "tripreport/trips/last/", ""),
-            ("v2", "tripreport/settings/", ""),
-            ("v3", "parentalcontrols/config/", ""),
+        let routes = [
+            ["v2", "status", ""],
+            ["v1", "status", ""],
+            ["v1", "remote/status/", ""],
+            ["v1", "theft/status/", ""],
+            ["v1", "theft/alarm/", ""],
+            ["v1", "vhr/", ""],
+            ["v1", "nickname/", ""],
+            ["v1", "preferences/", ""],
+            ["v1", "subscription/", ""],
+            ["v1", "recall/", ""],
+            ["v1", "maintenance/history/", ""],
+            ["v1", "svla/status/", ""],
+            ["v1", "remote/custom/configurations/", ""],
+            ["v1", "digitalglovebox/vehicleequipment/equipment/", ""],
+            ["v2", "ecocoaching/get-trips/daily/", ""],
+            ["v2", "ecocoaching/profiles/", ""],
+            ["v2", "ecocoaching/suggestions/", ""],
+            ["v2", "tripreport/trips/last/", ""],
+            ["v2", "tripreport/settings/", ""],
+            ["v3", "parentalcontrols/config/", ""]
         ]
-        for (version, route, _) in routes {
+        for r in routes { let version = r[0], route = r[1]
             // Routes carry their own trailing slash where the API expects one;
             // appending another produced "//" paths that the gateway rejected.
             let path = "/\(version)/accounts/\(s.uid)/vehicles/\(vin)/\(route)"
@@ -522,6 +528,9 @@ actor JeepCloud {
         }
     }
 
+}
+
+extension JeepCloud {
     // MARK: - Dashboard assembly
 
     /// Builds the same payload shape the backend used to serve, straight from
@@ -547,6 +556,23 @@ actor JeepCloud {
 
         if let ts = st.timestamp { payload["timestamp"] = ts }
 
+        populateBasic(st, payload: &payload)
+        await populateTelemetry(st, session: s, vin: vin, payload: &payload)
+        populateTrips(st, location: loc, payload: &payload)
+        await populateMaintenance(st, session: s, vin: vin, payload: &payload)
+        await populateAlternate(st, session: s, vin: vin, payload: &payload)
+        await populateCached(session: s, vin: vin, payload: &payload)
+
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        do {
+            return try JSONDecoder().decode(JeepDashboard.self, from: data)
+        } catch {
+            await JeepAPILogger.shared.log("Response decoding failed")
+            throw JeepCloudError.decoding("Response decoding failed")
+        }
+    }
+
+    private func populateBasic(_ st: CloudStatus, payload: inout [String: Any]) {
         // Everything below mirrors the shape the vehicle actually reports
         // (nested under vehicleInfo / evInfo), with values the car omits left
         // out rather than zero-filled.
@@ -585,6 +611,10 @@ actor JeepCloud {
         if let status = st.evInfo?.battery?.chargingStatus { battery["charging"] = status }
         if !battery.isEmpty { payload["battery"] = battery }
 
+    }
+
+    private func populateTelemetry(_ st: CloudStatus, session s: JeepSession, vin: String, payload: inout [String: Any]) async {
+        let info = st.vehicleInfo
         // Lock state: this was never mapped, so the home pill could only ever
         // render "unknown" in builds that talk to Stellantis directly.
         if let raw = info?.doorLockStatus?.raw, !raw.isEmpty {
@@ -622,6 +652,10 @@ actor JeepCloud {
         if let raw = info?.transmissiontemperature, let tr = Double(raw), tr > -30 { temps["transmission"] = tr }
         if !temps.isEmpty { payload["temps"] = temps }
 
+    }
+
+    private func populateTrips(_ st: CloudStatus, location loc: CloudLocation, payload: inout [String: Any]) {
+        let info = st.vehicleInfo
         // Trips the vehicle itself records; these drive the Energy and History
         // tabs now that the old backend is gone.
         var trips: [[String: Any]] = []
@@ -680,6 +714,10 @@ actor JeepCloud {
         if let approx = loc.isLocationApprox { location["approx"] = approx }
         if !location.isEmpty { payload["location"] = location }
 
+    }
+
+    private func populateMaintenance(_ st: CloudStatus, session s: JeepSession, vin: String, payload: inout [String: Any]) async {
+        let info = st.vehicleInfo
         // Lock state is not part of this payload; remote/status answers empty for
         // this VIN family, so it stays omitted rather than guessed.
         // Maintenance history is a working endpoint for this account; it feeds
@@ -709,6 +747,9 @@ actor JeepCloud {
             cachedDetails = String(data: raw, encoding: .utf8)
         }
 
+    }
+
+    private func populateAlternate(_ st: CloudStatus, session s: JeepSession, vin: String, payload: inout [String: Any]) async {
         // v3 sometimes returns "null" for range/odometer/trips while v2 still
         // carries them, so a missing value is retried once against v2.
         let rangeEmpty = (payload["range"] as? [String: Any])?.isEmpty ?? true
@@ -750,6 +791,9 @@ actor JeepCloud {
             }
         }
 
+    }
+
+    private func populateCached(session s: JeepSession, vin: String, payload: inout [String: Any]) async {
         // The vehicle reports range only sometimes. Keep the last real reading
         // per VIN and surface it explicitly as last-known, never as live.
         // FIXED: Clean up old VIN cache keys to prevent unbounded growth.
@@ -803,13 +847,6 @@ actor JeepCloud {
             if needsTyres, !tyreValues.isEmpty { payload["tires"] = tyreValues }
         }
 
-        let data = try JSONSerialization.data(withJSONObject: payload)
-        do {
-            return try JSONDecoder().decode(JeepDashboard.self, from: data)
-        } catch {
-            await JeepAPILogger.shared.log("Response decoding failed")
-            throw JeepCloudError.decoding("Response decoding failed")
-        }
     }
 
     /// Wire name + API version for each app action, mirroring py-uconnect.

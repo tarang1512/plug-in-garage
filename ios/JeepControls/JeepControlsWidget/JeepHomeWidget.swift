@@ -75,7 +75,8 @@ struct JeepProvider: TimelineProvider {
     }
 
     private static func emptyEntry() -> JeepEntry {
-        JeepEntry(date: Date(), isLocked: nil, engineRunning: nil, lastUpdate: "—", odometer: "—", range: "—", battery: "—", coolant: "—", address: "—")
+        JeepEntry(date: Date(), isLocked: nil, engineRunning: nil, lastUpdate: "—",
+                  odometer: "—", range: "—", battery: "—", coolant: "—", address: "—")
     }
 
     // MARK: - Cache (widget providers must return synchronously)

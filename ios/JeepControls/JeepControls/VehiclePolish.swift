@@ -120,7 +120,8 @@ struct TyreDiagramCard: View {
                 HStack(spacing: 6) {
                     Image(systemName: "info.circle")
                         .font(.system(size: 9))
-                    Text("Target ≥ \(Int(targetPsi)) psi. The vehicle does not publish a per-axle spec, so this is an app threshold, not a manufacturer figure.")
+                    Text("Target ≥ \(Int(targetPsi)) psi. The vehicle does not publish a per-axle spec, " +
+                         "so this is an app threshold, not a manufacturer figure.")
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.system(size: 9.5, weight: .regular, design: .rounded))
