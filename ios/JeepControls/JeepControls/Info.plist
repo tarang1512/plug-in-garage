@@ -22,6 +22,8 @@
 	<false/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Confirm it's you to send a command to your vehicle.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Plug-in Garage uses motion activity to detect when you are driving and automatically log the start, end, and duration of your trips when Auto trips is enabled.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
