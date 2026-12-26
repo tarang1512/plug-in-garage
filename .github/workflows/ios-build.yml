@@ -23,4 +23,9 @@ jobs:
         working-directory: ios/JeepControls
         run: |
           set -o pipefail
-          xcodebuild -project JeepControls.xcodeproj -scheme JeepControls -configuration Public -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          xcodebuild -project JeepControls.xcodeproj -scheme JeepControls -configuration Public -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/garage-derived-data" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Verify motion permission in built app
+        run: |
+          APP_PLIST="$RUNNER_TEMP/garage-derived-data/Build/Products/Public-iphonesimulator/JeepControls.app/Info.plist"
+          PURPOSE=$(/usr/libexec/PlistBuddy -c 'Print :NSMotionUsageDescription' "$APP_PLIST")
+          test -n "$PURPOSE"
