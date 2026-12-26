@@ -205,9 +205,13 @@ struct LastDriveCard: View {
         guard let date else { return "" }
         let cal = Calendar.current
         let day: String
-        if cal.isDateInToday(date) { day = "Today" }
-        else if cal.isDateInYesterday(date) { day = "Yesterday" }
-        else { day = date.formatted(.dateTime.month(.abbreviated).day()) }
+        if cal.isDateInToday(date) {
+            day = "Today"
+        } else if cal.isDateInYesterday(date) {
+            day = "Yesterday"
+        } else {
+            day = date.formatted(.dateTime.month(.abbreviated).day())
+        }
         return "\(day) · \(date.formatted(.dateTime.hour().minute()))"
     }
 }

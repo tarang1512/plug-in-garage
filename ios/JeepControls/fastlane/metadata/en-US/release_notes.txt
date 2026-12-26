@@ -1,0 +1,7 @@
+What's New in 4.0
+
+• A refreshed Vehicle dashboard with clearer charge, fuel, tyre and range information.
+• More useful Energy, Stats, History and Garage tabs, including trip and maintenance details where the vehicle provides them.
+• Optional automatic trip recording, with a clear request for Motion access when enabled.
+• Clearer status freshness, last-known readings and command feedback so unavailable vehicle data is not presented as live.
+• Sign-in and session-renewal reliability improvements, plus stability fixes.

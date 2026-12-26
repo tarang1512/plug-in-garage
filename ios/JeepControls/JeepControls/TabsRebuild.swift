@@ -1,9 +1,9 @@
 import SwiftUI
 
 // Tabs rebuilt around what the vehicle actually reports on-device. Each tab
-/// now owns its real subject: Energy = battery and charging, Plan = recalls and
-/// servicing, History = trips and health. Empty states say so instead of showing
-/// a permanent spinner or a zero that was never measured.
+// now owns its real subject: Energy = battery and charging, Plan = recalls and
+// servicing, History = trips and health. Empty states say so instead of showing
+// a permanent spinner or a zero that was never measured.
 
 // MARK: - Energy
 

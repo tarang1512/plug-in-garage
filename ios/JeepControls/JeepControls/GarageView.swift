@@ -32,6 +32,12 @@ private struct AutoTripsCard: View {
     @ObservedObject private var store = AutoTripStore.shared
     @State private var showingAll = false
 
+    private var driveStatusText: String {
+        guard detector.isEnabled else { return "Off. Turn on to log drives the car's own history misses." }
+        let action = detector.current != nil ? "Recording a drive now" : "Watching for a drive"
+        return "\(action) · \(detector.lastSignal)"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
@@ -47,9 +53,7 @@ private struct AutoTripsCard: View {
                 .tint(Theme.accent)
             }
 
-            Text(detector.isEnabled
-                 ? (detector.current != nil ? "Recording a drive now · \(detector.lastSignal)" : "Watching for a drive · \(detector.lastSignal)")
-                 : "Off. Turn on to log drives the car's own history misses.")
+            Text(driveStatusText)
                 .font(Theme.Text.micro)
                 .foregroundStyle(detector.isEnabled ? Theme.textSecondary : Theme.textTertiary)
 
@@ -96,5 +100,3 @@ private struct AutoTripsCard: View {
         }
     }
 }
-
-

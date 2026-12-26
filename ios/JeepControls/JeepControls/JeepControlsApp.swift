@@ -85,6 +85,17 @@ struct ContentView: View {
     @State private var cachedRangeMiles: Double?
     @State private var cachedRangeAt: Date?
 
+    /// Commands this VIN actually supports; nil until loaded.
+    @State private var caps: JeepCapabilities?
+    /// Transient in-app banner describing the last command outcome.
+    @State private var banner: CommandBanner?
+    /// Action waiting on the user's confirmation (safe-mode builds only).
+    @State private var pendingAction: JeepAction?
+    /// Timestamp of the last command, used to debounce double taps.
+    @State private var lastCommandAt: Date = .distantPast
+    /// Public builds: sign-out / data deletion confirmation (App Store 5.1.1(v)).
+    @State private var confirmDelete = false
+
     enum FlashKind { case success, failure }
 
     var body: some View {
@@ -514,7 +525,7 @@ struct ContentView: View {
     /// cloud layer). Shown only when the car actually reports them.
     private var tyreCard: some View {
         Group {
-            if let t = dash?.tires, (t.fl != nil || t.fr != nil || t.rl != nil || t.rr != nil) {
+            if let t = dash?.tires, t.fl != nil || t.fr != nil || t.rl != nil || t.rr != nil {
                 CardSurface(padding: 14) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Tyre pressure")
@@ -556,6 +567,9 @@ struct ContentView: View {
         )
     }
 
+}
+
+private extension ContentView {
     private var metricsGrid: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
@@ -706,17 +720,6 @@ struct ContentView: View {
         guard let lat = dash?.location.lat, let lon = dash?.location.lon else { return "No location" }
         return String(format: "%.3f, %.3f", lat, lon)
     }
-
-    /// Commands this VIN actually supports; nil until loaded.
-    @State private var caps: JeepCapabilities?
-    /// Transient in-app banner describing the last command outcome.
-    @State private var banner: CommandBanner?
-    /// Action waiting on the user's confirmation (safe-mode builds only).
-    @State private var pendingAction: JeepAction?
-    /// Timestamp of the last command, used to debounce double taps.
-    @State private var lastCommandAt: Date = .distantPast
-    /// Public builds: sign-out / data deletion confirmation (App Store 5.1.1(v)).
-    @State private var confirmDelete = false
 
     /// Cognito hands out credentials that last about an hour. Renew them well
     /// before they lapse using the stored identity token, so a long-running app
